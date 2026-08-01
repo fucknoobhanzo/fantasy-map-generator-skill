@@ -4,10 +4,11 @@ import {execFile} from "node:child_process";
 import {mkdtemp, readFile, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
 import {promisify} from "node:util";
 
 const run = promisify(execFile);
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = path.join(root, "tests", "fixtures");
 const temp = await mkdtemp(path.join(os.tmpdir(), "fantasy-map-skill-"));
 const labeled = path.join(temp, "labeled.svg");

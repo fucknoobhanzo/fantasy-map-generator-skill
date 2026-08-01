@@ -4,6 +4,13 @@
 > 日期：2026-08-01  
 > 项目：`fantasy-map-generator-skill`
 
+## 版本导航
+
+- 本文件：v0.1.0 基线方案与历史验证记录；
+- [v0.2.0 独立技术方案](technical-design-v0.2.0.md)：现实国家参考、YAML/JSON、标签碰撞处理和字体测量的实施方案。
+
+v0.2.0 的新增功能以独立方案为准；本文件中的 v0.1.0 流程、测试结果和 Release 记录保持不变。
+
 ## 1. 目标
 
 构建一个可复用的 Azgaar Fantasy Map Generator Skill。`v0.1.0` 先让智能体能够处理原创世界设定，在 Azgaar 网页的 JavaScript 环境中执行已验证的命令，生成、检查并导出奇幻地图；`v0.2.0` 再增加现实国家参考模式。
@@ -369,7 +376,7 @@ chore/update-azgaar-<release>
 - 一个分支只处理一个主题；
 - 完成验证后才合并；
 - 上游 Release 升级必须走独立分支；
-- 只有正式发布时才创建版本标签，例如 `skill-v0.1.0`；
+- 只有正式发布时才创建版本标签，例如 `v0.1.0`；
 - 每个正式版本记录对应的 Azgaar Release tag、commit、验证日期和已验证命令范围。
 
 GitHub 发布材料包括 MIT `LICENSE`、README、Azgaar MIT 项目的致谢与链接、已验证的上游版本、示例和本项目的版本说明。发布前不得包含 Azgaar 源码。
