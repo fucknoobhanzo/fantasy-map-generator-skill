@@ -362,6 +362,7 @@ measureLabel(text, style, fontSource)
 - `skill/fantasy-map-generator-skill/references/country-reference-policy.md`：来源、风险提示、事实/推断和免责声明规则；
 - `skill/fantasy-map-generator-skill/references/font-measurement-guide.md`：字体库评估、字体许可、测量和估算回退；
 - `skill/fantasy-map-generator-skill/references/yaml-input-guide.md`：YAML 输入边界和错误处理；
+- `skill/fantasy-map-generator-skill/scripts/map-brief-parser.mjs`：JSON/YAML 统一解析和基础 schema 校验；
 - `skill/fantasy-map-generator-skill/tests/test-yaml-support.mjs`：YAML 解析测试；
 - `skill/fantasy-map-generator-skill/tests/test-font-measurements.mjs`：字体测量测试；
 - `skill/fantasy-map-generator-skill/tests/test-collision-detection.mjs`：碰撞与自动调整测试；
@@ -390,7 +391,7 @@ measureLabel(text, style, fontSource)
 
 ### 阶段 B：依赖和基础模块
 
-1. 将已选定的 `js-yaml` 和 `opentype.js` 加入隔离开发分支的项目依赖；
+1. ✅ 已将选定的 `js-yaml` 和 `opentype.js` 加入 `feat/v0.2.0-foundation` 的项目依赖；
 2. 记录实际安装版本、许可证和依赖树；
 3. 为依赖增加许可证记录和安装说明；
 4. 保持现有 v0.1.0 脚本可独立运行。
@@ -427,14 +428,17 @@ measureLabel(text, style, fontSource)
 ```powershell
 node --check scripts/add-svg-labels.mjs
 node --check scripts/validate-output.mjs
+node --check scripts/map-brief-parser.mjs
+node --check tests/test-yaml-support.mjs
 node tests/test-scripts.mjs
+node tests/test-yaml-support.mjs
 ```
 
 这些命令必须在 v0.2.0 开发全过程中保持通过。
 
 ### 13.2 v0.2.0 新增测试
 
-以下文件在实现阶段新增，创建前不能声称测试已经通过：
+`test-yaml-support.mjs` 已创建并通过；字体测量和碰撞检测专项测试仍在后续实现阶段新增。已创建的测试必须通过后才能记录为 v0.2.0 验收证据：
 
 ```powershell
 node tests/test-yaml-support.mjs

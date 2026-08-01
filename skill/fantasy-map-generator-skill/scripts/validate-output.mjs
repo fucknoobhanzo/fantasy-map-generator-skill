@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs/promises";
+import {readMapBrief} from "./map-brief-parser.mjs";
 
 function parseArgs(argv) {
   const result = {};
@@ -78,10 +79,9 @@ if (map && map.length < 100) warnings.push("map file is unusually small; verify 
 
 if (brief) {
   try {
-    const parsed = JSON.parse(brief.toString("utf8"));
-    for (const key of ["title", "mode"]) if (!parsed[key]) failures.push(`brief is missing ${key}`);
+    await readMapBrief(args.brief);
   } catch (error) {
-    failures.push(`brief must be valid JSON: ${error.message}`);
+    failures.push(`brief is invalid: ${error.message}`);
   }
 }
 

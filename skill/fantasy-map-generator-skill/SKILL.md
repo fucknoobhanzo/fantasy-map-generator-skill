@@ -21,7 +21,7 @@ Use this skill to plan and execute an original fantasy-map workflow without bind
 
 Create a minimal structured brief before operating the page. Preserve user choices and ask only questions that materially change the map: landmass shape, climate bands, terrain, major water flow, and label language. Use `mode: original` for v0.1.0. Treat `country-reference` as a reserved v0.2.0 mode, not an implemented workflow.
 
-Use [map-brief-schema.md](references/map-brief-schema.md) and keep the brief beside the outputs. Prefer JSON when a script must parse it without third-party packages; YAML is acceptable as a human-facing source when the host agent can parse it. For v0.1.0 automated validation, pass the JSON form of the brief. If a path contains spaces or special characters, wrap it in double quotes on every platform.
+Use [map-brief-schema.md](references/map-brief-schema.md) and keep the brief beside the outputs. v0.2.0 supports both JSON and YAML through `scripts/map-brief-parser.mjs`; use a `.json`, `.yaml`, or `.yml` file and keep the parsed structure identical. For v0.1.0 automated validation, JSON remains a compatible choice. Read [yaml-input-guide.md](references/yaml-input-guide.md) when YAML syntax or parse errors need explanation. If a path contains spaces or special characters, wrap it in double quotes on every platform.
 
 ### 2. Verify the page and generate
 
