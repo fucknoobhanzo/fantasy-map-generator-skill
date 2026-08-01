@@ -1,0 +1,16 @@
+{
+  "name": "fantasy-map-generator-skill",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node --check scripts/add-svg-labels.mjs && node --check scripts/validate-output.mjs && node --check tests/test-scripts.mjs",
+    "test": "node tests/test-scripts.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "5.2.3",
+    "opentype.js": "2.0.0"
+  }
+}

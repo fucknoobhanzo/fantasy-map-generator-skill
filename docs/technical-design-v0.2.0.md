@@ -260,6 +260,14 @@ data_disclaimer: Artistically inspired fantasy geography; not a GIS map.
 
 完成最小兼容性实验后，记录选择结果和版本锁定信息。解析器应集中在一个小模块中，避免业务代码直接依赖库的细节。
 
+正式实现时不要假定 `js-yaml` 提供默认 ESM 导出。优先使用命名空间或命名导入，例如：
+
+```js
+import * as yaml from "js-yaml";
+
+const brief = yaml.load(source);
+```
+
 ### 9.3 本地兼容性实验结果
 
 2026-08-01 已在 Windows `win32-x64` 上使用 Node.js `v18.19.0` 和 `v24.18.1` 对候选库进行隔离实验。实验覆盖对象、数组、嵌套结构、标量、`#` 注释、`|` 多行文本和非法输入错误定位。
@@ -321,6 +329,8 @@ data_disclaimer: Artistically inspired fantasy geography; not a GIS map.
 measureLabel(text, style, fontSource)
 → {width, height, ascent, descent, measurement: "measured" | "estimated"}
 ```
+
+字体库导入也应通过独立测量模块封装，不让其他业务代码直接依赖库的导出形态。
 
 测量结果必须记录使用的字体来源、字号、行高和测量方法。字体不可用时，估算结果必须明确标记为 `measurement: estimated`，不能伪装成精确结果。
 
@@ -520,6 +530,7 @@ docs/v0.2.0-design
 实现完成时应包含：
 
 - 更新后的 `SKILL.md`；
+- `skill/fantasy-map-generator-skill/package.json` 和 `package-lock.json`；
 - 更新后的 `map-brief-schema.md`；
 - `country-reference-policy.md`；
 - `font-measurement-guide.md`；
