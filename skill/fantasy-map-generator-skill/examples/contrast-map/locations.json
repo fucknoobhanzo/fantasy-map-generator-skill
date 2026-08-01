@@ -1,0 +1,4 @@
+[
+  {"name": "Saltwind Harbor", "x_percent": 50, "y_percent": 48, "style": {"font-family": "Noto Sans", "font-size": "16px", "fill": "#243447"}},
+  {"name": "Ashfall Isle", "x_percent": 72, "y_percent": 32, "style": {"font-family": "Noto Sans", "font-size": "13px", "fill": "#243447"}}
+]

@@ -1,0 +1,12 @@
+{
+  "azgaar_release": "v1.124",
+  "azgaar_commit": "15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e",
+  "application_version": "1.125.0",
+  "seed": "wuxia-001",
+  "commands": ["regenerateMap(\"skill-generation\")", "exportToSvg()", "exportToPng()", "saveMap(\"machine\")"],
+  "manual_export": true,
+  "outputs": {"map": "output.map", "svg": "labeled.svg", "png": "output.png"},
+  "runtime": {"map_id": 1785562074540, "pack_cells": 4613, "grid_cells": 9975},
+  "file_bytes": {"map": 3257701, "svg": 622195, "png": 809801, "json": 2155176},
+  "validation": {"status": "pass", "script": "scripts/validate-output.mjs"}
+}

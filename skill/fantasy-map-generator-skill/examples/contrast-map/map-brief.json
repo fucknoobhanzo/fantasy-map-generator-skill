@@ -1,0 +1,11 @@
+{
+  "title": "Saltwind Archipelago",
+  "mode": "original",
+  "seed": "contrast-001",
+  "shape": {"orientation": "east-west", "aspect_ratio": "wide"},
+  "terrain": {"north": "windy-cliffs", "middle": "volcanic-islands", "south": "dry-atolls", "elevation_gain": "abrupt"},
+  "water": {"major_rivers": {"count": 0, "direction": "none"}, "lakes": false},
+  "places": [{"name": "Saltwind Harbor", "type": "city", "region": "central island"}],
+  "labels": {"language": "en-US"},
+  "notes": "Original island contrast case; do not imitate a real coastline."
+}

@@ -1,0 +1,12 @@
+{
+  "azgaar_release": "v1.124",
+  "azgaar_commit": "15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e",
+  "application_version": "1.125.0",
+  "seed": "contrast-001",
+  "commands": ["regenerateMap(\"skill-generation\")", "exportToSvg()", "exportToPng()", "saveMap(\"machine\")"],
+  "manual_export": true,
+  "outputs": {"map": "output.map", "svg": "labeled.svg", "png": "output.png"},
+  "runtime": {"map_id": 1785562121297, "pack_cells": 9073, "grid_cells": 9975},
+  "file_bytes": {"map": 6930080, "svg": 1235867, "png": 1065526, "json": 4888403},
+  "validation": {"status": "pass", "script": "scripts/validate-output.mjs"}
+}

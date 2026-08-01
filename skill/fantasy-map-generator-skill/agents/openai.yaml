@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fantasy Map Generator"
+  short_description: "Generate and export reusable fantasy maps with Azgaar"
+  default_prompt: "Use $fantasy-map-generator-skill to turn this world concept into a verified Azgaar map workflow."

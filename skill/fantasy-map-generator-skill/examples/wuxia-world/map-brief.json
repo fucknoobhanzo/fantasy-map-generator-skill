@@ -1,0 +1,14 @@
+{
+  "title": "Wuxia World",
+  "mode": "original",
+  "seed": "wuxia-001",
+  "shape": {"orientation": "north-south", "aspect_ratio": "tall-and-narrow"},
+  "terrain": {"north": "icefields-and-high-mountains", "middle": "forested-hills", "south": "royal-plains", "elevation_gain": "steep"},
+  "water": {"major_rivers": {"count": 2, "direction": "north-to-south"}, "lakes": true},
+  "places": [
+    {"name": "华山派", "type": "monastery", "region": "western mountains"},
+    {"name": "临江城", "type": "city", "region": "central river"}
+  ],
+  "labels": {"language": "zh-CN"},
+  "notes": "Original wuxia setting; use fictional names and geography."
+}
