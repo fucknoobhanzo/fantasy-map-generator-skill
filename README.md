@@ -10,8 +10,7 @@ This README is the human-facing project overview. The agent-facing execution rul
 
 ## Project status
 
-- Latest published release: `v0.1.0`
-- Current release candidate: `v0.2.0`
+- Latest published release: `v0.2.0`
 - Compatible Azgaar Release: `v1.124`
 
 ## Compatibility

@@ -10,8 +10,7 @@ Fantasy Map Generator Skill 是一个面向智能体的通用 Skill，用于配�
 
 ## 项目状态
 
-- 当前已发布版本：`v0.1.0`
-- 当前待发布版本：`v0.2.0`
+- 当前已发布版本：`v0.2.0`
 - 兼容的 Azgaar Release：`v1.124`
 
 ## 兼容版本
