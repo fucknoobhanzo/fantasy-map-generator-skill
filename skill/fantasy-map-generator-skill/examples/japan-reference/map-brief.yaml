@@ -1,0 +1,72 @@
+title: Hinomori Reference Map
+mode: country-reference
+reference_country: Japan
+reference_summary:
+  facts:
+    - Japan is an island country formed by an arc-shaped archipelago in the northwest Pacific.
+    - Much of the land is mountainous, with population and settlements concentrated on coastal plains.
+    - Climate varies across the long north-to-south extent of the islands.
+  inferences:
+    - Preserve the macro-outline and major island layout of the supplied Japan geometry.
+    - Place invented ports and mountain settlements on separate islands and coastal lowlands.
+    - Apply only bounded coastline jitter; fictionalize names, terrain details, and internal boundaries.
+sources:
+  - url: https://www.britannica.com/place/Japan/Relief
+    title: Japan - Relief
+    accessed_at: 2026-08-01
+    facts:
+      - Japan has mountainous terrain and limited coastal plains.
+  - url: https://en.wikipedia.org/wiki/Geography_of_Japan
+    title: Geography of Japan
+    accessed_at: 2026-08-01
+    facts:
+      - Japan is an island arc with a long north-to-south geographic range.
+  - url: https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/
+    title: Natural Earth 1:110m Admin 0 Countries
+    accessed_at: 2026-08-02
+    notes: Simplified outline used only as a macro-geometry input.
+risk_notice_shown: true
+user_acknowledged: true
+data_disclaimer: Artistically transformed geography preserving the reference country's macro-outline; not a GIS map, an authoritative map of Japan, or a statement about real political boundaries.
+reference_geometry:
+  format: geojson
+  path: examples/japan-reference/reference-geometry.geojson
+  preservation: macro-outline
+  major_islands:
+    - Hokkaido
+    - Honshu
+    - Shikoku
+    - Kyushu
+  stylization:
+    coastline_jitter: 0.015
+    internal_boundaries: fictional
+seed: japan-reference-001
+shape:
+  orientation: north-south
+  aspect_ratio: tall-and-narrow
+terrain:
+  north: alpine islands and cold forests
+  middle: volcanic mountain spine and deep valleys
+  south: warm islands and coastal plains
+  elevation_gain: steep
+water:
+  major_rivers:
+    count: 4
+    direction: mountain-to-coast
+  lakes: true
+places:
+  - name: 月岚幕府
+    type: fortress
+    region: central mountain island
+  - name: Tideglass Harbor
+    type: city
+    region: southern coast
+  - name: 灰潮群岛
+    type: ruins
+    region: eastern island chain
+labels:
+  language_variants:
+    - zh-CN
+    - en-US
+  default: en-US
+notes: Host-provided reference facts and a simplified Natural Earth outline are transformed into an original fantasy map while retaining the macro shape and major island layout. No exact borders, real place names, military sites, or infrastructure are reproduced.

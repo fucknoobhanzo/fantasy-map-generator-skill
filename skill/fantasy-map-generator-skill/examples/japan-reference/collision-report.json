@@ -1,0 +1,59 @@
+{
+  "status": "pass",
+  "collisionsDetected": 0,
+  "adjusted": 0,
+  "unresolved": [],
+  "labels": [
+    {
+      "id": "custom-label-moonmist-court",
+      "name": "Moonmist Court",
+      "measurement": "measured",
+      "collisionStatus": "unchanged",
+      "original": {
+        "x": 614.4,
+        "y": 309.6
+      },
+      "final": {
+        "x": 614.4,
+        "y": 309.6
+      },
+      "conflicts": [],
+      "initialConflicts": [],
+      "blockedDuringSearch": []
+    },
+    {
+      "id": "custom-label-tideglass-harbor",
+      "name": "Tideglass Harbor",
+      "measurement": "measured",
+      "collisionStatus": "unchanged",
+      "original": {
+        "x": 819.2,
+        "y": 489.6
+      },
+      "final": {
+        "x": 819.2,
+        "y": 489.6
+      },
+      "conflicts": [],
+      "initialConflicts": [],
+      "blockedDuringSearch": []
+    },
+    {
+      "id": "custom-label-graytide-isles",
+      "name": "Graytide Isles",
+      "measurement": "measured",
+      "collisionStatus": "unchanged",
+      "original": {
+        "x": 921.6,
+        "y": 201.6
+      },
+      "final": {
+        "x": 921.6,
+        "y": 201.6
+      },
+      "conflicts": [],
+      "initialConflicts": [],
+      "blockedDuringSearch": []
+    }
+  ]
+}

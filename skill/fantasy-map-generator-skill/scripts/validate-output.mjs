@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs/promises";
+import {readMapBrief} from "./map-brief-parser.mjs";
 
 function parseArgs(argv) {
   const result = {};
@@ -53,8 +54,9 @@ const svg = await inspectFile("svg");
 const png = await inspectFile("png");
 const brief = await inspectFile("brief");
 const record = await inspectFile("record");
+const collisionReport = await inspectFile("collision-report");
 
-if (!["map", "svg", "png", "brief", "record"].some(key => args[key])) {
+if (!["map", "svg", "png", "brief", "record", "collision-report"].some(key => args[key])) {
   failures.push("at least one output file argument is required");
 }
 
@@ -78,10 +80,9 @@ if (map && map.length < 100) warnings.push("map file is unusually small; verify 
 
 if (brief) {
   try {
-    const parsed = JSON.parse(brief.toString("utf8"));
-    for (const key of ["title", "mode"]) if (!parsed[key]) failures.push(`brief is missing ${key}`);
+    await readMapBrief(args.brief);
   } catch (error) {
-    failures.push(`brief must be valid JSON: ${error.message}`);
+    failures.push(`brief is invalid: ${error.message}`);
   }
 }
 
@@ -93,6 +94,20 @@ if (record) {
     }
   } catch {
     failures.push("record must be valid JSON");
+  }
+}
+
+if (collisionReport) {
+  try {
+    const parsed = JSON.parse(collisionReport.toString("utf8"));
+    if (!['pass', 'unresolved'].includes(parsed.status)) failures.push("collision report has an invalid status");
+    if (!Array.isArray(parsed.labels)) failures.push("collision report labels must be an array");
+    if (!Array.isArray(parsed.unresolved)) failures.push("collision report unresolved must be an array");
+    if (Array.isArray(parsed.unresolved) && parsed.unresolved.length) {
+      warnings.push(`collision report contains unresolved labels: ${parsed.unresolved.length}`);
+    }
+  } catch {
+    failures.push("collision report must be valid JSON");
   }
 }
 
