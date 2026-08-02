@@ -6,8 +6,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "check": "node --check scripts/add-svg-labels.mjs && node --check scripts/validate-output.mjs && node --check scripts/map-brief-parser.mjs && node --check tests/test-scripts.mjs && node --check tests/test-yaml-support.mjs",
-    "test": "node tests/test-scripts.mjs && node tests/test-yaml-support.mjs"
+    "check": "node --check scripts/add-svg-labels.mjs && node --check scripts/label-collision.mjs && node --check scripts/reference-geometry.mjs && node --check scripts/localize-svg-labels.mjs && node --check scripts/validate-output.mjs && node --check scripts/map-brief-parser.mjs && node --check scripts/font-measurer.mjs && node --check tests/test-scripts.mjs && node --check tests/test-yaml-support.mjs && node --check tests/test-font-measurements.mjs && node --check tests/test-collision-detection.mjs && node --check tests/test-reference-geometry.mjs && node --check tests/test-localization.mjs",
+    "test": "node tests/test-scripts.mjs && node tests/test-yaml-support.mjs && node tests/test-font-measurements.mjs && node tests/test-collision-detection.mjs && node tests/test-reference-geometry.mjs && node tests/test-localization.mjs"
   },
   "dependencies": {
     "js-yaml": "5.2.3",

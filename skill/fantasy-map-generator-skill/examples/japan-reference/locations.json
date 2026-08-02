@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Moonmist Court",
+    "x_percent": 48,
+    "y_percent": 43,
+    "style": {
+      "font_family": "Almendra SC",
+      "font_size": 16,
+      "font_weight": 600,
+      "fill": "#fff4cf",
+      "stroke": "#241d16",
+      "stroke_width": 1,
+      "line_height": 20,
+      "shadow_color": "#000000",
+      "shadow_offset": [2, 3]
+    }
+  },
+  {
+    "name": "Tideglass Harbor",
+    "x_percent": 64,
+    "y_percent": 68,
+    "style": {
+      "font_family": "Almendra SC",
+      "font_size": 14,
+      "font_weight": 600,
+      "fill": "#bcecff",
+      "text_anchor": "middle",
+      "shadow_color": "#07131e",
+      "shadow_offset": 1
+    }
+  },
+  {
+    "name": "Graytide Isles",
+    "x_percent": 72,
+    "y_percent": 28,
+    "style": {
+      "font_family": "Almendra SC",
+      "font_size": 13,
+      "font_weight": 600,
+      "fill": "#e5d9ff",
+      "max_lines": 1
+    }
+  }
+]

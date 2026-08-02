@@ -1,0 +1,13 @@
+{
+  "geometry_type": "Feature",
+  "polygon_count": 3,
+  "ring_count": 3,
+  "point_count": 65,
+  "bbox": [
+    129.408463,
+    31.029579,
+    145.543137,
+    45.551483
+  ],
+  "output": "examples/japan-reference/reference-mask.svg"
+}

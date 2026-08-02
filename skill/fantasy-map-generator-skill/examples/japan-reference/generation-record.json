@@ -1,0 +1,129 @@
+{
+  "verified_at": "2026-08-02",
+  "azgaar_release": "v1.124",
+  "azgaar_commit": "15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e",
+  "application_version": "1.125.0",
+  "seed": "145120756",
+  "requested_seed": "japan-reference-001",
+  "runtime": {
+    "map_id": 1785655349885,
+    "initial_template": "archipelago",
+    "final_terrain_source": "reference-mask.svg imported through Azgaar Heightmap Image Converter",
+    "graph_width": 1280,
+    "graph_height": 720
+  },
+  "reference_country": "Japan",
+  "reference_geometry": {
+    "input": "reference-geometry.geojson",
+    "format": "geojson",
+    "source_dataset": "Natural Earth 1:110m Admin 0 Countries",
+    "source_url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/",
+    "preservation": "macro-outline",
+    "major_islands": ["Hokkaido", "Honshu", "Shikoku", "Kyushu"],
+    "stylization": {
+      "coastline_jitter": 0.015,
+      "internal_boundaries": "fictional"
+    },
+    "mask": "reference-mask.svg",
+    "report": "reference-geometry-report.json"
+  },
+  "sources": [
+    {
+      "url": "https://www.britannica.com/place/Japan/Relief",
+      "title": "Japan - Relief",
+      "accessed_at": "2026-08-01"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Geography_of_Japan",
+      "title": "Geography of Japan",
+      "accessed_at": "2026-08-01"
+    },
+    {
+      "url": "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/",
+      "title": "Natural Earth 1:110m Admin 0 Countries",
+      "accessed_at": "2026-08-02",
+      "notes": "Simplified outline used only as a macro-geometry input."
+    }
+  ],
+  "risk_notice_shown": true,
+  "user_acknowledged": true,
+  "data_disclaimer": "Artistically transformed geography preserving Japan's macro-outline and major island layout; not a GIS map, an authoritative map of Japan, or a statement about real political boundaries.",
+  "commands": [
+    "reference-geometry.mjs --input reference-geometry.geojson --output reference-mask.svg --report reference-geometry-report.json --jitter 0.015 --seed japan-reference-001",
+    "Azgaar UI: Heightmap > Erase > Image Converter > upload reference-mask.svg > brightness auto-assignment > apply",
+    "exportToSvg()",
+    "exportToPng()",
+    "saveMap(\"machine\")",
+    "localize-svg-labels.mjs --svg source.svg --labels label-map.en-US.json --output native.en-US.svg",
+    "localize-svg-labels.mjs --svg source.svg --labels label-map.zh-CN.json --output native.zh-CN.svg",
+    "add-svg-labels.mjs --svg native.en-US.svg --locations locations.en-US.json --output labeled.svg --collision --font <host-supplied-font> --collision-report collision-report.json",
+    "add-svg-labels.mjs --svg native.zh-CN.svg --locations locations.zh-CN.json --output labeled.zh-CN.svg --collision --font <host-supplied-font> --collision-report collision-report.zh-CN.json"
+  ],
+  "manual_export": false,
+  "outputs": {
+    "map": "output.map",
+    "source_svg": "source.svg",
+    "svg_en_us": "labeled.svg",
+    "svg_zh_cn": "labeled.zh-CN.svg",
+    "png": "output.png",
+    "reference_mask": "reference-mask.svg",
+    "geometry_report": "reference-geometry-report.json",
+    "collision_report_en_us": "collision-report.json",
+    "collision_report_zh_cn": "collision-report.zh-CN.json"
+  },
+  "file_bytes": {
+    "map": 1472114,
+    "source_svg": 311413,
+    "labeled_svg_en_us": 315167,
+    "labeled_svg_zh_cn": 316623,
+    "png": 637356,
+    "reference_mask": 2771
+  },
+  "visual_acceptance": {
+    "macro_outline_preserved": true,
+    "major_islands_visible": ["Hokkaido", "Honshu", "Shikoku", "Kyushu"],
+    "random_template_not_used_as_final_geometry": true,
+    "same_map_language_variants": true,
+    "notes": "The archipelago template was only the initial editable canvas; the final landform came from the imported Japan reference mask. English and Chinese SVGs share this same map and coordinates."
+  },
+  "localization": {
+    "strategy": "explicit fixed fantasy-name mappings",
+    "native_state_labels": 23,
+    "native_burg_labels": 23,
+    "english_mapping": "label-map.en-US.json",
+    "chinese_mapping": "label-map.zh-CN.json",
+    "english_custom_locations": "locations.en-US.json",
+    "chinese_custom_locations": "locations.zh-CN.json",
+    "english_font_family": "Almendra SC",
+    "chinese_font_family": "Noto Sans SC, Microsoft YaHei, sans-serif",
+    "native_text_shadow": "none",
+    "custom_label_shadow": "consistent black drop shadow restored for both locale variants"
+  },
+  "label_measurement": {
+    "engine": "opentype.js",
+    "english_measurement": "measured",
+    "chinese_measurement": "measured",
+    "local_validation_fonts": "English and Chinese system fonts; private paths intentionally not recorded",
+    "font_path_is_user_supplied": true
+  },
+  "validation": {
+    "status": "pass",
+    "geometry": "pass",
+    "svg_en_us": "pass",
+    "svg_zh_cn": "pass",
+    "png": "pass",
+    "map": "pass",
+    "brief": "pass",
+    "collision_report_en_us": "pass",
+    "collision_report_zh_cn": "pass",
+    "native_labels_preserved": true,
+    "english_native_labels_translated": false,
+    "chinese_native_labels_translated": true,
+    "measured_custom_labels_en_us": 3,
+    "measured_custom_labels_zh_cn": 3,
+    "collisions_detected_en_us": 0,
+    "collisions_detected_zh_cn": 0,
+    "unresolved_labels_en_us": [],
+    "unresolved_labels_zh_cn": []
+  }
+}

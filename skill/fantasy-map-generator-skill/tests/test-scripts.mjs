@@ -21,6 +21,46 @@ assert.match(svg, /custom-label-label-2/);
 assert.match(svg, /id="stateLabel1"/);
 assert.match(svg, /<g id="labels">[\s\S]*<g id="customLabels" data-coordinate-system="user">[\s\S]*<\/g><\/g>/);
 
+const styledLocations = path.join(temp, "styled-locations.json");
+const styled = path.join(temp, "styled.svg");
+await writeFile(styledLocations, JSON.stringify([
+  {
+    name: "First line\nSecond line\nHidden line",
+    x: 50,
+    y: 40,
+    style: {
+      font_family: "Noto Serif SC",
+      font_size: "12px",
+      font_weight: 700,
+      font_style: "italic",
+      fill: "#ffffff",
+      text_anchor: "middle",
+      stroke: "#000000",
+      stroke_width: 1,
+      line_height: "14px",
+      max_lines: 2,
+      shadow_color: "#222222",
+      shadow_offset: [2, 3]
+    }
+  }
+]), "utf8");
+await run(process.execPath, [
+  path.join(root, "scripts", "add-svg-labels.mjs"),
+  "--svg", path.join(fixture, "sample.svg"),
+  "--locations", styledLocations,
+  "--output", styled
+]);
+const styledSvg = await readFile(styled, "utf8");
+assert.match(styledSvg, /<filter id="custom-label-first-line-second-line-hidden-line-shadow"[^>]*>[\s\S]*<feDropShadow dx="2" dy="3" flood-color="#222222" \/><\/filter>/);
+assert.match(styledSvg, /font-family="Noto Serif SC"/);
+assert.match(styledSvg, /font-size="12px"/);
+assert.match(styledSvg, /font-weight="700"/);
+assert.match(styledSvg, /font-style="italic"/);
+assert.match(styledSvg, /text-anchor="middle"/);
+assert.match(styledSvg, /data-truncated="true"/);
+assert.match(styledSvg, /<tspan x="50">First line<\/tspan><tspan x="50" dy="14">Second line\.\.\.<\/tspan>/);
+assert.match(styledSvg, /filter="url\(#custom-label-first-line-second-line-hidden-line-shadow\)"/);
+
 const map = path.join(temp, "sample.map");
 const png = path.join(temp, "sample.png");
 const brief = path.join(temp, "brief.json");

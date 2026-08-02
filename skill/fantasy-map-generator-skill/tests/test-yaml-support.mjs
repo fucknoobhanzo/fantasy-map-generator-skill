@@ -21,6 +21,22 @@ assert.equal(parsedYaml.description.trim(), "First line\nSecond line");
 
 const parsedJson = parseMapBriefText(JSON.stringify({title: "JSON Test", mode: "original"}), {format: "json", sourceName: "inline.json"});
 assert.equal(parsedJson.mode, "original");
+const parsedBomJson = parseMapBriefText(`\uFEFF${JSON.stringify({title: "BOM Test", mode: "original"})}`, {format: "json", sourceName: "bom.json"});
+assert.equal(parsedBomJson.title, "BOM Test");
+
+const boundaryYaml = String.raw`title: 'Quote "# and slash \ value'
+mode: original
+seed: null
+places: []
+labels: {}
+notes: 'C:\maps\test # keep'
+`;
+const parsedBoundary = parseMapBriefText(boundaryYaml, {format: "yaml", sourceName: "boundary.yaml"});
+assert.equal(parsedBoundary.title, 'Quote "# and slash \\ value');
+assert.equal(parsedBoundary.seed, null);
+assert.deepEqual(parsedBoundary.places, []);
+assert.deepEqual(parsedBoundary.labels, {});
+assert.equal(parsedBoundary.notes, "C:\\maps\\test # keep");
 
 assert.throws(
   () => parseMapBriefText("title: [unclosed\n", {format: "yaml", sourceName: "broken.yaml"}),
@@ -33,6 +49,50 @@ assert.throws(
 assert.throws(
   () => parseMapBriefText("title: Test\nmode: country-reference\n", {format: "yaml", sourceName: "country.yaml"}),
   /country\.yaml: country-reference mode requires reference_country/
+);
+
+const countryBrief = `title: Japan-inspired Fantasy Archipelago
+mode: country-reference
+reference_country: Japan
+reference_summary:
+  facts:
+    - north-south island arc
+  inferences:
+    - broken fantasy island chain
+sources:
+  - url: https://example.com/geography
+    title: Public geography reference
+    accessed_at: 2026-08-01
+    facts:
+      - north-south island arc
+risk_notice_shown: true
+user_acknowledged: true
+data_disclaimer: Artistically inspired fantasy geography; not a GIS map.
+reference_geometry:
+  format: geojson
+  path: examples/japan-reference/reference-geometry.geojson
+  preservation: macro-outline
+`;
+const parsedCountry = parseMapBriefText(countryBrief, {format: "yaml", sourceName: "country-valid.yaml"});
+assert.equal(parsedCountry.reference_country, "Japan");
+assert.equal(parsedCountry.sources.length, 1);
+assert.equal(parsedCountry.reference_geometry.preservation, "macro-outline");
+
+assert.throws(
+  () => parseMapBriefText(JSON.stringify({title: "Country", mode: "country-reference", reference_country: "Japan"}), {format: "json", sourceName: "country-no-sources.json"}),
+  /country-no-sources\.json: country-reference mode requires reference_summary/
+);
+assert.throws(
+  () => parseMapBriefText(JSON.stringify({title: "Country", mode: "country-reference", reference_country: "Japan", reference_summary: {facts: ["fact"], inferences: ["inference"]}, sources: [{url: "not-a-url", title: "Source", accessed_at: "2026-08-01"}], risk_notice_shown: true, user_acknowledged: true, data_disclaimer: "Not GIS"}), {format: "json", sourceName: "country-bad-url.json"}),
+  /country-bad-url\.json: sources\[0\]\.url must be an http\(s\) URL/
+);
+assert.throws(
+  () => parseMapBriefText(JSON.stringify({title: "Country", mode: "country-reference", reference_country: "Japan", reference_summary: {facts: ["fact"], inferences: ["inference"]}, sources: [{url: "https://example.com", title: "Source", accessed_at: "2026-08-01"}], risk_notice_shown: false, user_acknowledged: true, data_disclaimer: "Not GIS"}), {format: "json", sourceName: "country-no-risk.json"}),
+  /country-no-risk\.json: country-reference mode requires risk_notice_shown: true/
+);
+assert.throws(
+  () => parseMapBriefText(JSON.stringify({title: "Country", mode: "country-reference", reference_country: "Japan", reference_summary: {facts: ["fact"], inferences: ["inference"]}, sources: [{url: "https://example.com", title: "Source", accessed_at: "2026-08-01"}], risk_notice_shown: true, user_acknowledged: true, data_disclaimer: "Not GIS"}), {format: "json", sourceName: "country-no-geometry.json"}),
+  /country-no-geometry\.json: country-reference mode requires reference_geometry/
 );
 
 const briefPath = path.join(temp, "map-brief.yaml");

@@ -41,6 +41,10 @@ labels:
 - `title` 是非空字符串；
 - `mode` 是 `original` 或 `country-reference`；
 - `country-reference` 模式必须提供 `reference_country`；
+- `country-reference` 模式必须提供 `reference_geometry`，且包含 `format: geojson`、本地 `path` 和 `preservation: macro-outline`；
+- `reference_geometry.path` 必须指向随 brief 提供的本地 GeoJSON 文件；解析器不会替用户联网下载几何数据；
+- `country-reference` 的几何必须先转换为掩膜并导入 Azgaar Heightmap Image Converter，不能只选择随机 `archipelago` 模板来代替真实国家的宏观轮廓；
+- `country-reference` 还必须记录来源、事实与推断、风险提示、用户确认和非 GIS 免责声明；
 - `places`（如果提供）必须是数组；
 - `labels`（如果提供）必须是对象。
 
