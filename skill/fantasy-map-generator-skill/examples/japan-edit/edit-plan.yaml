@@ -1,0 +1,52 @@
+schema_version: "0.3"
+plan_id: japan-kanto-keep-001
+requested_at: "2026-08-08T00:11:03+08:00"
+request:
+  user_text: "继续 v0.3.0 开发，完成日本参考地图的首个真实编辑案例"
+  agent_inferences:
+    - "Use one land grid cell in the Kanto-like eastern region as the smallest repeatable Keep case."
+    - "Lower the approved cell from height 50 to 45 without crossing the land threshold."
+source:
+  map: ../japan-reference/output.map
+  svg: ../japan-reference/source.svg
+  generation_record: ../japan-reference/generation-record.json
+  svg_policy: reject_if_missing
+mode: country-reference
+operations:
+  - id: kanto-height-001
+    family: terrain
+    action: adjust_height
+    target:
+      selector: cell_ids
+      subtype: terrain_region
+      value: [5933]
+      min_cells: 1
+      max_cells: 1
+    parameters:
+      delta: -5
+      heightmap_mode: keep
+      allow_erosion: false
+      coastline_policy: preserve
+      derived_data_expectation: preserve
+      expected_affected_domains: [height]
+    preserve:
+      - coastline
+      - outside_edit_mask
+      - macro_outline
+      - major_island_layout
+    risk: high
+confirmation:
+  required: true
+  status: approved
+  user_acknowledged_at: "2026-08-08T00:14:58+08:00"
+  user_confirmation_text: "继续"
+  plan_hash: "sha256:323b8ec45147068e5a2ca323f50dfe711f76bf310cbd1535068f239f594694a6"
+outputs:
+  staging_directory: session/staging
+  final_directory: session/final
+  review_directory: session/review
+  failed_directory: session/failed
+  map: japan-kanto-keep.map
+  png: japan-kanto-keep.png
+  svg_en: japan-kanto-keep.en-US.svg
+  svg_zh: japan-kanto-keep.zh-CN.svg

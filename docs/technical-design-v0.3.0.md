@@ -1,6 +1,6 @@
 # Fantasy Map Generator Skill v0.3.0 技术方案
 
-> 状态：Draft；M1 页面调研和模块边界评审已完成，Risk 为 `reported_upstream / waiting_for_maintainer`
+> 状态：Draft；M1、M2 已完成，M3 首个 Keep 真实案例已通过，Erase 仍待正式闭环，Risk 为 `reported_upstream / waiting_for_maintainer`
 > 版本：`v0.3.0`  
 > 项目：`fantasy-map-generator-skill`  
 > 需求基线：[`requirements-v0.3.0.md`](requirements-v0.3.0.md)  
@@ -312,6 +312,7 @@ confirmation:
   required: true
   status: approved
   user_acknowledged_at: "2026-08-02T20:02:00+08:00"
+  user_confirmation_text: "已确认目标、保留项、风险、输出位置和计划 hash"
   plan_hash: "sha256:..."
 outputs:
   staging_directory: "edit-session/japan-kanto-height-001/staging/"
@@ -346,7 +347,7 @@ outputs:
 
 `plan_hash` 不是装饰字段，而是用户批准的可执行计划指纹。实现必须：
 
-1. 对 `schema_version`、源文件 hash、mode、operations、selector、参数、preserve、风险等级、staging/final/review/failed 目录和四类最终输出路径做规范化序列化；
+1. 对 `schema_version`、`plan_id`、源文件 hash、mode、operations、selector、参数、preserve、风险等级、staging/final/review/failed 目录和四类最终输出路径做规范化序列化；
 2. 排序对象键、固定数组顺序、统一数字和 Unicode 表示后计算 SHA-256；
 3. 将规范化结果和 hash 写入 edit-plan/edit-record；
 4. 用户批准时绑定当时的 hash；
@@ -557,6 +558,7 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6
     "required": true,
     "status": "approved",
     "user_acknowledged_at": "...",
+    "user_confirmation_text": "...",
     "plan_hash": "sha256:..."
   },
   "resolved_targets": [],
@@ -773,18 +775,25 @@ M1 调研与模块边界评审已完成。其输出允许不依赖 Risk 的模�
 
 ### M2：数据契约和纯脚本
 
-- 实现 edit-plan parser；
-- 实现 selector resolver；
-- 实现 snapshot comparison 和 edit-record；
-- 完成单元测试。
+- [x] 实现 edit-plan parser，包括 JSON/YAML、源文件 hash、确认绑定、Risk 执行门槛和 realpath 输出隔离；
+- [x] 实现 selector resolver，包括 cell/bbox、burg、native label、added label 和 custom label；
+- [x] 实现 snapshot comparison、burg 双向引用检查、edit-record 和 staging 提升门槛；
+- [x] 完成 Node 18.19.0 与当前 Node 的单元/回归测试。
+
+M2 只提供纯数据和文件事务契约，不操作浏览器，也不代表 M3 页面编辑闭环已经实现。`pass`/`unresolved` 的 staging 提升必须携带已验证的 edit-record，并在提升前重新核对计划与源文件指纹；Risk 仍只能解析、记录阻塞和执行负向完整性检查。
 
 ### M3：三模式地形/高度图编辑闭环
 
-- 真实页面执行；
-- 高风险确认；
-- `Keep`、`Erase`、`Risk` 各自的派生数据报告和回滚；
-- 保存、重载、导出和回滚；
-- 完成武侠案例的地形编辑。
+- [x] 增加锁定 Release 的 Heightmap snapshot extractor，覆盖网格高度、land mask、掩膜外 hash、burg 双向引用和双语 SVG 几何 hash；
+- [x] 建立日本参考地图的 Keep 计划、before snapshot 和 resolved target，并绑定项目所有者批准的 plan hash；
+- [x] 在 Azgaar Release `v1.124` 真实页面执行日本 Keep 编辑：grid cell `5933` 高度 `50 -> 45`，land filter、掩膜外高度、海岸线、宏观轮廓、主要岛屿布局和 burg 引用均通过；
+- [x] 保存并重载 `.map` 后确认高度 `45` 持久化，导出 `.map`、PNG 及同图英文/中文 SVG；两份 SVG 几何 hash 一致且碰撞报告均为 `pass`；
+- [x] 生成 `edit-record.json` 并在提升前重新核对计划与源文件指纹；四个非空 staging 工件已原子提升到 `examples/japan-edit/session/final/`；
+- [ ] 完成 Erase 的正式 edit-plan、edit-record、保存/重载、派生数据报告和回滚闭环；
+- [ ] 等待 Risk 官方修复进入可锁定 Release 后完成真实页面复验和回滚闭环；
+- [ ] 完成武侠案例的地形编辑。
+
+日本 Keep 案例的计划、页面证据、before/after snapshot、比较结果、双语碰撞报告和最终记录位于 `skill/fantasy-map-generator-skill/examples/japan-edit/`。该案例只证明锁定 Release 上 `Keep + land filter + 单陆地 cell adjust_height` 的稳定路径，不把结论外推到 Erase、Risk、跨陆海阈值或任意 filter。
 
 Keep 和 Erase 可先实现并分别验收。Risk 只保留计划解析、失败检测和回滚契约；官方修复通过真实页面复验前，不接入稳定执行路径，M3 整体完成状态保持阻塞。
 

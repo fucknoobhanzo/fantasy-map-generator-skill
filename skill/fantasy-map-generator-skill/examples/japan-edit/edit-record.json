@@ -1,0 +1,278 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "japan-kanto-keep-001",
+  "requested_at": "2026-08-08T00:11:03+08:00",
+  "completed_at": "2026-08-07T17:07:38.927Z",
+  "status": "pass",
+  "request": {
+    "user_text": "继续 v0.3.0 开发，完成日本参考地图的首个真实编辑案例",
+    "agent_inferences": [
+      "Use one land grid cell in the Kanto-like eastern region as the smallest repeatable Keep case.",
+      "Lower the approved cell from height 50 to 45 without crossing the land threshold."
+    ],
+    "page_evidence": [
+      "Azgaar Release v1.124 (application 1.125.0) loaded the approved Japan reference source map in the same page context.",
+      "Heightmap editor Keep mode used the Lower brush with radius 1, power 5, and the only-land-cells filter on grid cell 5933 at page coordinates 779.42, 431.11.",
+      "The page reported cell 5933 changing from height 50 to 45 without crossing the land threshold.",
+      "After saving the edited .map and loading it again in the release page, cell 5933 still had height 45."
+    ]
+  },
+  "source": {
+    "map": "../japan-reference/output.map",
+    "svg": "../japan-reference/source.svg",
+    "svg_resolution": "provided",
+    "source_map_hash": "sha256:215663c083a7f5e04a3e9ffdce97a67dca53243aabfa40593bf1f21669affeca",
+    "source_svg_hash": "sha256:eaae7ca4ac6008790100f6c8480bc4b134eade506bd0283c01d44630079975ba",
+    "generation_record_hash": "sha256:7c4c3e8d0f8089732d5cbe64acb4eca8160223946fbe1d51290e051f05274a14",
+    "seed": "145120756",
+    "map_id_before": 1785655349885
+  },
+  "confirmation": {
+    "required": true,
+    "status": "approved",
+    "user_acknowledged_at": "2026-08-08T00:14:58+08:00",
+    "user_confirmation_text": "继续",
+    "plan_hash": "sha256:323b8ec45147068e5a2ca323f50dfe711f76bf310cbd1535068f239f594694a6",
+    "computed_plan_hash": "sha256:323b8ec45147068e5a2ca323f50dfe711f76bf310cbd1535068f239f594694a6",
+    "hash_matches": true
+  },
+  "execution_readiness": {
+    "status": "ready",
+    "blockers": []
+  },
+  "resolved_targets": [
+    {
+      "operation_id": "kanto-height-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "terrain_region",
+      "requested": [
+        5933
+      ],
+      "matched_ids": [
+        5933
+      ],
+      "confidence": "high",
+      "warnings": []
+    }
+  ],
+  "operations": [
+    {
+      "id": "kanto-height-001",
+      "status": "pass",
+      "page_entry": "Heightmap editor / Keep / Lower",
+      "heightmap_mode": "keep",
+      "brush": {
+        "action": "lower",
+        "radius": 1,
+        "power": 5,
+        "filter": "only land cells"
+      },
+      "matched_ids": [
+        5933
+      ],
+      "before_height": 50,
+      "after_height": 45,
+      "changed_cells": 1,
+      "save_reload_persisted": true,
+      "warnings": []
+    }
+  ],
+  "derived_data_policy": {
+    "kanto-height-001": "preserve"
+  },
+  "before_snapshot": "before-snapshot.json",
+  "after_snapshot": "after-snapshot.json",
+  "map_id_after": 1786119683539,
+  "invariants": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "145120756"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1785655349885
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786119683539
+    },
+    {
+      "name": "kanto-height-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        5933
+      ]
+    },
+    {
+      "name": "kanto-height-001:approved_target",
+      "status": "pass",
+      "expected": [
+        5933
+      ],
+      "before": [
+        5933
+      ],
+      "after": [
+        5933
+      ]
+    },
+    {
+      "name": "kanto-height-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "kanto-height-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "kanto-height-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "kanto-height-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "kanto-height-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "kanto-height-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "kanto-height-001:target_height",
+      "status": "pass",
+      "before": "sha256:7c66a564efa6298a972952a8bef4b7764b6e0773f36260d46c3de3c38f95f9f0",
+      "after": "sha256:faf9f14f9011f4a14e510703f0ec16a0b92adeb70f2b4ca638f749eddb220d94"
+    },
+    {
+      "name": "kanto-height-001:target_effect",
+      "status": "pass",
+      "changed_cells": 1
+    },
+    {
+      "name": "kanto-height-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "kanto-height-001:approved_height_result",
+      "status": "pass",
+      "mismatches": []
+    },
+    {
+      "name": "kanto-height-001:changed_cell_count",
+      "status": "pass",
+      "reported": 1,
+      "measured": 1
+    },
+    {
+      "name": "kanto-height-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "kanto-height-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "kanto-height-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "kanto-height-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:63f798b1e00ed6aaea43a3c5f18a3670533b49ccb3bde5feaf4c8bd8cd420c1f",
+        "zh-CN": "sha256:63f798b1e00ed6aaea43a3c5f18a3670533b49ccb3bde5feaf4c8bd8cd420c1f"
+      }
+    }
+  ],
+  "outputs": {
+    "staging_directory": "session/staging",
+    "final_directory": "session/final",
+    "review_directory": "session/review",
+    "failed_directory": "session/failed",
+    "map": "session\\final\\japan-kanto-keep.map",
+    "png": "session\\final\\japan-kanto-keep.png",
+    "svg_en": "session\\final\\japan-kanto-keep.en-US.svg",
+    "svg_zh": "session\\final\\japan-kanto-keep.zh-CN.svg"
+  },
+  "warnings": [],
+  "failures": [],
+  "unresolved": []
+}

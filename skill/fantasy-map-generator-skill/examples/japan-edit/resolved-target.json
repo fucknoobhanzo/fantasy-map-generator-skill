@@ -1,0 +1,21 @@
+{
+  "status": "resolved",
+  "plan_id": "japan-kanto-keep-001",
+  "resolutions": [
+    {
+      "operation_id": "kanto-height-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "terrain_region",
+      "requested": [
+        5933
+      ],
+      "matched_ids": [
+        5933
+      ],
+      "confidence": "high",
+      "warnings": []
+    }
+  ],
+  "blockers": []
+}

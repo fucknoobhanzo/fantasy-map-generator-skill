@@ -52,6 +52,20 @@ the values above are the tracked evidence summary.
 - Native-label shadow: disabled in both locale variants; custom-label black drop shadows are consistent in both variants
 - Both locale outputs passed SVG structure, label, and collision-report validation
 
+## v0.3.0 guarded-edit verification: Japan Keep case
+
+- Verified at: `2026-08-08`
+- Case: `examples/japan-edit/`
+- Source: the accepted Japan country-reference `.map` and `source.svg`
+- Approved operation: grid cell `5933`, height `50 -> 45`, `Keep` / `Lower`, radius `1`, power `5`, only-land-cells filter
+- Persistence: the edited `.map` was saved and loaded again in the Release page; cell `5933` remained at height `45`
+- Snapshot comparison: `status=pass`, 34 invariant checks, including approved-target, exact-delta, and changed-cell-count binding; no failures or unresolved items
+- Preserved evidence: land count, coastline signature, macro outline, major island layout, outside-mask height hash, and burg bidirectional references
+- Outputs: `.map` 1,472,123 bytes; PNG 638,798 bytes; English SVG 324,714 bytes; Chinese SVG 326,186 bytes
+- Locale evidence: English and Chinese SVG geometry hashes match; both collision reports are `pass` with zero collisions
+- Transaction evidence: `edit-record.json` contains the approved plan binding, resolved target, operation result, before/after snapshot paths, four page-evidence entries, and `session/final` output routing
+- Scope boundary: this verifies only `Keep + land filter + one-land-cell adjust_height`; Erase and Risk are not covered by this passing result
+
 ## Previous country-reference case (Japan-inspired, superseded)
 
 This earlier case used a random `archipelago` template and therefore tested only

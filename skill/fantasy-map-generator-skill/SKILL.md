@@ -1,6 +1,6 @@
 ---
 name: fantasy-map-generator-skill
-description: Create reusable fantasy maps with Azgaar's Fantasy Map Generator from natural-language world requirements, including guarded country-reference maps that preserve a real country's macro-outline while fictionalizing internal details. Use when an agent must turn a request into a structured map brief, prepare a reference geometry mask, operate a verified Azgaar Release page through any same-page JavaScript execution channel, export .map/SVG/PNG outputs, add custom SVG labels, or validate a generated map package.
+description: Create and safely revise reusable fantasy maps with Azgaar's Fantasy Map Generator from natural-language requirements, including guarded country-reference maps and reviewable edit plans for existing .map files. Use when an agent must structure a map brief or edit plan, prepare reference geometry, operate a verified Azgaar Release page through a same-page JavaScript or UI-assisted channel, export .map/SVG/PNG outputs, add or localize SVG labels, resolve stable edit targets, compare map snapshots, or validate and record a map package.
 ---
 
 # Fantasy Map Generator Skill
@@ -95,6 +95,18 @@ node scripts/add-svg-labels.mjs --svg native.en-US.svg --locations locations.en-
 ```
 
 Keep the English and Chinese output records separate, but record that they share the same source map, `seed`, `mapId`, geometry, and coordinates.
+
+### 5.2 Plan guarded edits to an existing map
+
+For an edit request, keep the user's entry point in natural language and generate an internal v0.3.0 edit-plan. Read [edit-plan-schema.md](references/edit-plan-schema.md), [map-state-snapshot.md](references/map-state-snapshot.md), and [editing-safety-and-recovery.md](references/editing-safety-and-recovery.md) before changing page state. Use [editing-command-catalog.md](references/editing-command-catalog.md) only for operations that have page evidence on the locked Release.
+
+1. Start with a pending plan and final read-only source files. Run `node scripts/edit-plan-parser.mjs --plan edit-plan.yaml --prepare` to compute the review fingerprint.
+2. Extract a before snapshot in the real page context. For locked-Release Heightmap plans with explicit grid `cell_ids`, use `scripts/extract-heightmap-snapshot.mjs` as described in [heightmap-snapshot-guide.md](references/heightmap-snapshot-guide.md) to add deterministic file evidence. Run `scripts/selector-resolver.mjs --prepare` and show the operation, resolved scope, preserve rules, risks, output directories, and computed hash.
+3. After explicit approval, bind that hash and rerun both the parser and selector resolver without `--prepare`. Continue only when the plan is approved and every target remains `resolved`.
+4. Export all edited artifacts to staging, extract the after snapshot, and run `scripts/compare-map-snapshots.mjs`.
+5. Use `scripts/write-edit-record.mjs` to record `pass`, `failed`, `unresolved`, or `cancelled`. Route passing output to `final`, structurally safe manual-review output to `review`, and failed output to `failed`.
+
+These scripts implement the pure-data M2 contract; they do not automate the browser or patch Azgaar. Risk remains represented in the schema but is blocked from stable execution on v1.124 pending an official upstream fix and real-page revalidation. Never downgrade a burg reference conflict or missing required invariant to `unresolved`.
 
 ### 6. Validate the output package
 
