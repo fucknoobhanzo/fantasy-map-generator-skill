@@ -1,10 +1,11 @@
 # Fantasy Map Generator Skill v0.3.0 技术方案
 
-> 状态：Draft，等待独立评审和项目所有者确认  
+> 状态：Draft；M1 页面调研和模块边界评审已完成，Risk 为 `reported_upstream / waiting_for_maintainer`
 > 版本：`v0.3.0`  
 > 项目：`fantasy-map-generator-skill`  
 > 需求基线：[`requirements-v0.3.0.md`](requirements-v0.3.0.md)  
 > Azgaar 基线：Release `v1.124`，commit `15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e`
+> 页面应用版本：`1.125.0`（属于上述 Release checkout，不是另一个 Release 标签）
 
 ## 1. 文档定位
 
@@ -19,15 +20,19 @@
 
 ## 2. 已确认范围
 
-v0.3.0 首版只实现两个编辑族：
+v0.3.0 首版实现三个编辑族：
 
-1. 地形/高度图局部编辑；
-2. 地点/标签编辑。
+1. 地形/高度图编辑：每次操作显式选择 `Keep`、`Erase` 或 `Risk`；
+2. 陆地生物群系编辑与原生 Relief Icons 重绘；
+3. 地点语义与标签视觉编辑。
+
+三种高度图模式属于 terrain 编辑族内部的派生数据策略，不作为顶层模块。`Keep` 只表示“以保留为目标”，实际是否保岸和保留派生数据必须由 filter 约束和 before/after 快照证明。
 
 首版不承诺：
 
-- 自由绘制或重塑海岸线；
+- 自由绘制或无界重塑海岸线；
 - 直接编辑河流和湖泊；
+- 直接给水域分配陆地 biome 或把装饰性 SVG 图标当作语义编辑；
 - 调整国家、文化或区域范围；
 - 多步撤销/重做；
 - 复杂文字 shaping、旋转文字和曲线文字；
@@ -52,6 +57,10 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 ### 3.4 高风险操作先确认
 
 地形/高度图修改、地点删除或移动等可能影响大量派生数据的操作，必须先向用户展示目标、变更、保留项、可能副作用和输出位置。只有确认状态为 `approved` 才能执行。
+
+- `Keep` 也必须经过确认，但可在摘要中列出较窄的预期影响范围；
+- `Erase` 必须明确说明派生数据会重建，旧地点、国家、文化和经济字段不保证保留；
+- `Risk` 必须明确说明当前锁定 Release 存在上游恢复冲突，不能作为稳定能力执行；问题已报告到 Azgaar [Issue #1565](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565)，本项目不采用本地源码补丁。只有官方修复经过真实页面复验后，结构和引用完整但映射证据不足的结果才可进入 `review/unresolved`；任何引用冲突都必须 `failed` 并回滚。
 
 单纯改名或调整自定义标签样式可作为低风险操作执行，但仍须记录。
 
@@ -97,7 +106,7 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 
 ## 5. 第一阶段：页面编辑可行性实验
 
-在实现脚本前必须完成以下实验。实验失败时按第 5.6 节缩减范围，不能直接进入正式开发。
+在实现脚本前必须完成以下实验。必做能力实验失败时按第 5.6 节保持阻塞并请求项目所有者重新确认范围，不能直接进入正式开发或由实现者自行缩减范围。
 
 ### 5.1 实验 A：加载与状态快照
 
@@ -112,34 +121,71 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 
 成功标准：能形成 `before-snapshot.json`，至少记录 mapId、seed、目标 selector 所需标识符、地形摘要、地点摘要和 SVG 结构摘要。
 
-### 5.2 实验 B：有限区域地形/高度图编辑
+### 5.2 实验 B：三种高度图模式
 
-目标：验证只在指定陆地区域内调整高度，不跨越陆海阈值，不改变海岸线拓扑。
+目标：分别验证 `Keep`、`Erase` 和 `Risk` 的页面入口、派生数据策略、保存重载和失败回滚。三种模式不能共用同一套不变量假设。
 
-候选入口包括 Heightmap Editor 的 UI 流程及其源码中实际调用的函数。候选函数名称不能直接写入正式目录，必须经过页面实测。
+#### 5.2.1 `Keep`
 
-最小实验：
+- 通过 `Tools > Heightmap > Keep` 在陆地区域做最小高度调整；
+- 分别验证有限范围的 `adjust_height`、`flatten` 和 `smooth`；其中 `flatten` 映射为页面的 `Align` brush，三者都只允许 land filter 且不得跨越陆海阈值；
+- 验证陆海阈值、海岸线拓扑和编辑掩膜外高度保持；
+- 记录河流、湖泊、生物群系、文化、国家、地点、路线和经济字段；
+- `adjust_height` 实测：单元 `3566` 从 `30` 变为 `35`，10,010 个非目标高度不变，海岸线和主要派生数组保持；经济字段出现加载/保存副作用，必须单独记录；
+- `Align` 实测：10 个 cell 收敛到 anchor 高度，Undo/Redo hash 可恢复；保存后通过 storage 重载，grid/pack hash 和实体计数恢复；
+- 局部 `Smooth` 实测：邻接高度平均绝对差和高度范围均下降，Undo/Redo 可恢复；拖动事件受时间戳节流影响，验收只能检查效果和范围，不能要求跨运行逐 cell hash 完全相同；
+- 重要反例：Keep 页面允许切换为 `all` filter，实测把 8 个水域 cell 从 `17–19` 改为 `20`，land count `2919→2927`。因此 Skill 必须强制 land filter，拒绝 `all`/`water`，并比较 land count 与 coastline signature；不能只凭 Keep 模式宣称海岸线不变。
 
-1. 用 `cell_ids` 或百分比矩形定位一小块陆地区域；
-2. 对目标区域执行有限高度增减、平滑或平整；
-3. 禁止目标单元跨越陆海阈值；
-4. 完成页面要求的确认或退出流程；
-5. 记录河流、湖泊、生物群系、聚落和标签是否发生变化；
-6. 保存并重新加载结果。
+#### 5.2.2 `Erase`
 
-成功标准：目标区域高度发生预期变化，编辑掩膜之外的高度值符合允许差异，地图可重新加载并导出。
+- 通过 `Tools > Heightmap > Erase` 做最小高度调整；
+- 验证页面清除并重新生成河流、气候、生物群系、文化、国家、地点、路线和经济数据的实际范围；
+- 记录旧实体与新实体的数量、ID、名称、坐标和引用完整性；
+- 任何未完成的重建、悬空引用或导出失败都必须进入 `failed`，不能复用 `Keep` 的 preserve 结论。
+
+同 Release 实验已完成保存、重载和 SVG/PNG 导出，证明 `regenerateErasedData()` 会清理并重新生成大量派生模块。回滚为 data-pass / visual-partial：源 `.map` 的数据数组恢复，但该源工件本身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。`allowErosion` 未在 finalization 前记录，当前实验不能推断其历史值。
+
+#### 5.2.3 `Risk`
+
+- 通过 `Tools > Heightmap > Risk` 做最小内陆编辑，并另行尝试受控跨阈值编辑；
+- 验证 `restoreRiskedData()` 的恢复范围、海岸线变化、实体移动/删除/重映射和经济副作用；
+- 页面入口、单 cell 编辑、finalize、保存和失败后重载源地图均可重复执行，但 6 轮含聚落地图实验全部出现 burg 双向引用冲突：同一 Chanland 基线 4 轮（含内陆 `100→99`）、Armantvil 内陆 1 轮、低聚落密度 Bolsbach 内陆 1 轮；
+- 源码已定位到 `restoreRiskedData()`：`:361` 执行 `reGraph()`，`:374` 重建空的 `pack.cells.burg`，`:425-430` 按 burg 坐标选择最近陆地 cell 后直接覆盖写入，没有占用检查或次近可用 cell fallback；
+- `allowErosion: false` 还有独立河流索引风险：旧 `pack.rivers[*].cells` 不会随新 pack cell 索引重映射，至少一轮 finalize 在 `drawRivers()` → `Rivers.addMeandering()` 中读取不存在的 cell point；`allowErosion: true` 可重建河流，但不能解决 burg 冲突；
+- 页面无报错、文件可保存/重载和河流引用通过都不能替代 burg 引用完整性检查；任何重复 burg cell 或反向引用覆盖必须判定为 `failed` 并回滚；
+- 当前结论为 `failed_case_recorded` / `reported_upstream` / `waiting_for_maintainer`。不再通过普通换图或换 cell 盲试，也不修改本地 Azgaar 源码。上游 Issue #1565 已包含最小复现附件；截至 2026-08-07 复核的 GitHub `master` commit `918c65227dd409b7f7687c969b4c15adccf3e609`，`src/controllers/heightmap-editor.ts` 仍保留未检查占用的 `pack.cells.burg[b.cell] = b.i` 写入。下一次 Risk 实验只在官方修复进入可锁定版本后执行，或由项目所有者重新确认版本范围。
 
 ### 5.3 实验 C：地点/标签编辑
 
-首版优先验证安全、可定位的现有对象编辑：
+首版优先验证安全、可定位的现有对象编辑，并明确分开三层：
 
-- 修改已有地点名称；
-- 修改地点标签位置；
-- 修改自定义标签文本、语言或样式。
+- Burg 等语义地点数据；
+- Azgaar 页面内的原生标签，包括 state labels、burg labels 和 `addedLabels`；
+- Skill 在导出 SVG 后添加的 `customLabels` overlay。
 
 新增、删除地点和改变地点所属国家等能力不作为首版验收项。
 
-成功标准：目标通过稳定 ID 唯一定位，修改后原生标签结构未损坏，英文和中文映射均可重新生成。
+页面闭环已证明：Burg 改名同步写入 `pack.burgs` 和 burg label；`addedLabels` 随 `.map` 内嵌 SVG 保存、重载和导出；直接修改 State label 文字只改变视觉层，执行 Regenerate State Labels 后会被 `pack.states` 名称覆盖。Skill `customLabels` 只存在于后处理的 `labeled.svg`，不会自动回写 `.map`，也不能由 Azgaar 标签编辑器处理。
+
+成功标准：目标通过稳定 ID 唯一定位；语义编辑和视觉编辑分别记录；修改后原生标签结构未损坏；英文和中文映射可重新生成。原生标签没有全局碰撞避让，Skill 的 custom-label 碰撞报告也不得宣称覆盖 State/Burg/added labels。
+
+### 5.3.1 实验 C2：生物群系与 Relief Icons
+
+目标：验证把一组陆地 cell 改为内置 biome 后，Azgaar 能在同一页面中重绘对应的原生 Relief Icons，并完成保存、重载和导出闭环。
+
+实验步骤：
+
+1. 在 `before-snapshot` 中记录目标 cell 的高度、是否为河流、before biome ID 和目标数量；
+2. 打开 `Tools > Biomes > Manual`，选择一个内置陆地 biome（至少覆盖森林、针叶林或湿地中的一种），用画笔只覆盖解析后的陆地 cell；
+3. 点击 Apply，确认 `pack.cells.biome` 只改变批准的目标集合；
+4. 点击 `Regenerate Relief Icons`，记录 `terrain` 图层的图标族、数量摘要和重绘前后随机位置差异；
+5. 尝试把水域作为目标，确认页面拒绝并提示使用 Heightmap，且源页面状态不被破坏；
+6. 保存 `.map`，重新加载，导出 PNG、原始 SVG、英文 SVG 和中文 SVG；
+7. 检查 biome 语义数据、原生图标族、源文件隔离和双语几何一致性。
+
+源码门槛：`public/modules/ui/biomes-editor.js` 的 Manual/Apply/Regenerate 入口、`src/modules/biomes.ts` 的 biome 图标族和 `src/renderers/draw-relief-icons.ts` 的水域/河流过滤与随机采样必须写入命令目录。
+
+页面闭环已通过：Temperate deciduous forest cell 数 `678→695`；水域目标被页面拒绝；重绘后、保存并重载后以及导出 SVG 中均有 5006 个 Relief Icons（grass 2787、deciduous 1821、swamp 254、hill 121、dune 23）；`.map`、SVG、PNG 均通过结构校验，PNG 视觉检查非空。图标的精确坐标、变体和单次数量只作为本次证据记录，不作为跨运行唯一不变量。
 
 ### 5.4 实验 D：保存、重载和四件套导出
 
@@ -171,7 +217,7 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 | --- | --- |
 | 页面入口稳定、可保存和重载 | 进入正式实现 |
 | 只能通过可重复 UI 流程完成 | 写入 UI-assisted/manual fallback |
-| 入口不稳定或副作用不可控 | 从 v0.3.0 必须范围降级 |
+| 入口不稳定或副作用不可控 | 阻塞对应能力和 v0.3.0 发布，并请求项目所有者重新确认范围 |
 | 编辑会破坏源文件或无法回滚 | 阻塞该编辑族发布 |
 
 ### 5.7 事务式输出和失败隔离
@@ -233,13 +279,35 @@ operations:
       max_cells: 500
     parameters:
       delta: -4
-      smoothing: conservative
-      forbid_land_water_transition: true
+      heightmap_mode: keep
+      allow_erosion: false
+      coastline_policy: preserve
+      derived_data_expectation: preserve
+      expected_affected_domains: [height]
     preserve:
       - macro_outline
       - major_island_layout
       - outside_edit_mask
     risk: high
+  - id: "biome-001"
+    family: biome
+    action: paint_biome
+    target:
+      selector: cell_ids
+      subtype: biome_region
+      value: [3566, 3567]
+      min_cells: 1
+      max_cells: 50
+    parameters:
+      biome_id: 6
+      biome_name: "Temperate deciduous forest"
+      derived_data_expectation: edited
+      relief_icons: regenerate
+      expected_affected_domains: [biome, relief_icons]
+    preserve:
+      - coastline
+      - outside_edit_mask
+    risk: medium
 confirmation:
   required: true
   status: approved
@@ -259,7 +327,12 @@ outputs:
 ### 6.1 校验要求
 
 - `schema_version`、`plan_id`、`requested_at`、`request.user_text`、`source.map`、`source.svg_policy`、`operations`、四类输出文件名和 staging/final/review/failed 目录必填；
-- 首版只接受 `terrain`、`place`、`label`；
+- 每个 terrain operation 必须显式声明 `heightmap_mode: keep|erase|risk`，不能默认推断；
+- `allow_erosion`、`coastline_policy`、`derived_data_expectation` 必须与模式组合一致：`Keep` 禁止跨陆海阈值，`Erase` 要求 `regenerate`，`Risk` 只能使用 `restore_best_effort` 或 `manual_review`；
+- `Erase` 和 `Risk` 强制 `risk: high` 与 `confirmation.status: approved`，并记录受影响派生域和用户确认文本；
+- 首版只接受 `terrain`、`biome`、`place`、`label`；
+- `biome` operation 必须使用 `paint_biome` 或 `regenerate_relief_icons`；`paint_biome` 必须声明 `target.subtype: biome_region`、目标 biome ID/名称和陆地 cell 约束；`regenerate_relief_icons` 必须引用同一编辑计划中的 biome 目标或明确说明是重绘现有 biome；
+- `paint_biome` 不得命中水域 cell；海洋形状和水陆边界必须改走 Heightmap 操作；
 - 一个 plan 只允许一个源地图；
 - selector 必须有类型、target subtype 和值；区域 selector 必须声明允许的 cell 数量范围，实体 selector 必须声明预期实体数量；
 - `risk: high` 时确认状态必须是 `approved`；
@@ -300,10 +373,11 @@ outputs:
 
 - `burg_id` 或实验确认后的稳定地点 ID；
 - 原生标签 DOM ID；
+- `added_label_id`；
 - `custom_label_id`；
 - 名称只用于辅助搜索，不能单独作为最终 selector。
 
-地点/标签 selector 必须同时声明 target subtype：`place`、`native_label` 或 `custom_label`。同一个 action 在不同 subtype 上必须分别记录页面入口和副作用，不能共用未经验证的派生数据结论。
+地点/标签 selector 必须同时声明 target subtype：`place`、`native_label`、`added_label` 或 `custom_label`。同一个 action 在不同 subtype 上必须分别记录页面入口和副作用，不能共用未经验证的派生数据结论。
 
 ### 7.3 解析结果
 
@@ -328,18 +402,24 @@ selector 解析器输出：
 
 ### 8.1 地形/高度图
 
-首版候选动作：
+v0.3.0 首版动作：
 
-- `adjust_height`：按有限 delta 调整目标 cell；
-- `flatten`：将目标区域收敛到指定高度区间；
-- `smooth`：对目标区域执行保守平滑。
+- `adjust_height`：按有限 delta 调整解析后的目标 cell；
+- `flatten`：映射为 Azgaar 的 `Align` brush，把 brush 覆盖区收敛到拖动起点 anchor cell 的高度；
+- `smooth`：把目标区域向相邻高度的局部平均值收敛，降低尖峰和突兀过渡。
+
+`flatten` 和 `smooth` 首版只允许 `Keep + land filter + allow_erosion: false + coastline_policy: preserve`，并且解析后的目标必须全部为陆地且调整后仍为陆地。`Erase/Risk` 组合不在 v0.3.0 的这两个动作范围内，除非另行完成组合实验并更新本方案。
 
 限制：
 
-- 默认禁止陆地单元变成水域或水域变成陆地；
-- 默认禁止改变宏观轮廓和岛屿数量；
-- 操作前后必须记录目标 cell 的高度摘要和 hash；
-- 如果必须重算派生数据，按第 9 节策略执行。
+- Skill 在 `Keep` 下必须强制 land filter 并拒绝 `all`/`water`；页面本身不会可靠阻止 Keep 改变海岸线；
+- `flatten` 必须记录 anchor cell、anchor height 和 radius；它不接受任意目标高度参数；
+- `smooth` 必须记录 radius、power、changed cells 和局部粗糙度变化；事件节流使其不具备跨运行逐 cell 确定性；
+- `Cells changed: 0` 记录为 no-op/review，不能当作成功编辑；
+- `Erase` 允许页面按真实 Azgaar 流程重建派生数据，不能承诺旧实体保持；
+- `Risk` 只有在 `coastline_policy: allow_bounded_change` 且用户批准后才允许跨阈值尝试；
+- 三种模式操作前后都必须记录目标 cell 的高度摘要和 hash；
+- 如果必须重算派生数据，按第 9 节模式专属策略执行。
 
 ### 8.2 地点/标签
 
@@ -352,6 +432,24 @@ selector 解析器输出：
 
 新增、删除和移动地点坐标属于高风险扩展，只有实验充分且用户再次确认范围时才进入 v0.3.x。
 
+对象边界：
+
+- `rename_place` 在 v0.3.0 首版只修改经过页面验证的 Burg 语义数据，并同步到原生 burg label；State 语义改名需要独立的 State Editor 实验，不纳入当前动作；
+- `native_label` 包含 State/Burg labels；State label 的手工文字和路径属于派生视觉层，重新生成时会被 State 数据覆盖；
+- Azgaar `addedLabels` 是页面内可编辑、可随 `.map` 保存的 SVG textPath 标签；
+- Skill `customLabels` 是导出后的 `<text x/y>` overlay，只存在于后处理 SVG。`addedLabels` 与 `customLabels` 不能共用持久化或编辑器假设。
+
+### 8.3 生物群系与 Relief Icons
+
+首版动作：
+
+- `paint_biome`：把解析后的陆地 cell 集合赋予批准的内置 biome ID；至少覆盖森林、针叶林或湿地中的一种真实页面案例；
+- `regenerate_relief_icons`：调用页面的 `Regenerate Relief Icons` 流程，根据当前 biome、海拔和地形图标样式重新生成原生图标。
+
+`paint_biome` 是语义编辑，必须写入 before/after `pack.cells.biome` 摘要；`regenerate_relief_icons` 是派生视觉重绘，必须写入图标族、数量摘要和随机位置允许差异。两者不能合并成“直接修改 SVG”。
+
+水域 cell 不能通过 Biomes Editor 分配陆地 biome；如果用户要改变海洋形状或水陆边界，必须创建 Heightmap 操作并重新走海岸线风险确认。直接追加树木、棕榈或沼泽 `<use>` 元素只可记录为 `visual-only`，不属于本编辑动作。
+
 ## 9. 派生数据策略
 
 每项实际页面命令必须记录以下策略之一：
@@ -361,24 +459,40 @@ selector 解析器输出：
 - `regenerate`：由真实 Azgaar 流程重新生成；
 - `invalidate`：当前结果不能继续使用，必须停止；
 - `manual_review`：自动验证不足，需要用户或多模态宿主检查；
+- `restore_best_effort`：页面尝试恢复原有实体和派生数据，但必须通过引用完整性和允许差异检查；
 - `experiment_required`：仅允许出现在 M1 实验矩阵中，不能进入正式实现。
+- `blocked_by_upstream_restore_conflict`：真实页面入口可执行，但锁定 Release 的恢复算法持续破坏结构引用；在修复或范围调整前不能进入稳定实现或发布声明。
 
-M1 实验前的门槛矩阵如下。`experiment_required` 表示该项只能在 M1 中验证，不能进入 M2 正式实现：
+当前 M1 证据矩阵如下。`experiment_required` 表示该项仍只能在 M1 中验证，不能进入 M2 正式实现：
 
-| 编辑操作 | 高度 | 海岸线 | 河流/湖泊 | 生物群系 | 文化/国家 | 地点 | 原生标签 | 自定义标签 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `adjust_height` | edited | preserve | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required |
-| `flatten` | edited | preserve | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required |
-| `smooth` | edited | preserve | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required | experiment_required |
-| `rename_place` / target=`place` | preserve | preserve | preserve | preserve | preserve | edited | experiment_required | experiment_required |
-| `move_label` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | edited | experiment_required |
-| `move_label` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
-| `update_label_text` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | edited | experiment_required |
-| `update_label_text` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
-| `update_label_style` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | edited | experiment_required |
-| `update_label_style` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
+| 编辑操作 | 高度 | 海岸线 | 河流/湖泊 | 温度/降水/冰 | 生物群系 | 文化/国家/省/宗教 | 聚落/地点 | 路线/经济 | 原生标签 | 自定义标签 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `adjust_height` / `Keep` + land filter | edited | preserve（必须后验验证） | preserve | preserve | preserve | preserve | preserve | manual_review | manual_review | manual_review |
+| `adjust_height` / `Erase` | edited | preserve/edited（按批准的海岸线策略后验验证） | regenerate | regenerate | regenerate | regenerate | regenerate | regenerate | manual_review | manual_review |
+| `adjust_height` / `Risk` | edited | blocked_by_upstream_restore_conflict | blocked_by_upstream_restore_conflict | restore_best_effort | restore_best_effort | restore_best_effort | blocked_by_upstream_restore_conflict | manual_review | manual_review | manual_review |
+| `flatten` (`Align`) / `Keep` + land filter | edited | preserve（land count/coastline signature） | preserve | preserve | preserve | preserve | preserve | manual_review | manual_review | manual_review |
+| `smooth` / `Keep` + land filter | edited | preserve（land count/coastline signature） | preserve | preserve | preserve | preserve | preserve | manual_review | manual_review | manual_review |
+| `rename_place` / target=`place` | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve | edited | preserve |
+| `move_label` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `move_label` / target=`added_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `move_label` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
+| `update_label_text` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `update_label_text` / target=`added_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `update_label_text` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
+| `update_label_style` / target=`native_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `update_label_style` / target=`added_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
+| `update_label_style` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
 
-M1 完成时必须用真实策略替换所有 `experiment_required`。只要仍有 `experiment_required`，M2-M4 就不得开始，Release 也不得创建。
+M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6 轮失败已把问题从“待实验”收敛为 `blocked_by_upstream_restore_conflict`，不能以 `review/unresolved` 代替引用完整性通过。未经项目所有者重新确认，不得把 Risk 静默移出需求；在官方修复进入可锁定 Release 并通过真实页面验证或范围正式调整前，Risk 稳定实现和 v0.3.0 Release 均不得创建。本地源码补丁路线已明确不采用。模块边界评审允许 Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证模块独立进入 M2，不要求它们等待 Risk 上游修复。
+
+生物群系专属矩阵：
+
+| 编辑操作 | 高度/海岸线 | 生物群系 | Relief Icons | 水域行为 | 保存/重载 |
+| --- | --- | --- | --- | --- | --- |
+| `paint_biome` / 陆地目标 | preserve | edited | regenerate | 拒绝水域（页面已验证） | pass（`.map` + SVG/PNG） |
+| `regenerate_relief_icons` | preserve | preserve | edited（随机位置） | 水域/河流不绘制 | pass（保存/重载/导出） |
+
+本次 `pass` 只适用于锁定的 v1.124 Release / 页面 1.125.0。升级上游版本时必须重新验证；图标精确坐标和变体仍是允许差异。
 
 ## 10. 快照与不变量比较
 
@@ -393,17 +507,23 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。只要仍�
 - 地图尺寸和 viewBox；
 - 目标 selector 和 resolved IDs；
 - 目标 cell 高度摘要；
+- 目标 cell 的 before/after biome ID 和数量摘要（涉及 biome 编辑时）；
 - 编辑掩膜外的采样或完整 hash；
 - 地点 ID、名称、坐标摘要；
 - SVG 原生分组和自定义标签分组摘要。
 
+涉及 Relief Icons 时，快照还应包含 terrain 图层样式、图标族/数量摘要和“位置随机、不可作为精确不变量”的说明。
+
 ### 10.2 不变量
 
-首版至少检查：
+首版按模式检查：
 
-- 海岸线拓扑和主要岛屿数量不变；
-- 地形编辑掩膜外高度差异在实验确定的容差内；
-- 非目标地点的 ID、名称和坐标不变；
+- `Keep`：海岸线拓扑、主要岛屿数量、编辑掩膜外高度和非目标实体保持；
+- `paint_biome`：目标外 biome 保持，目标 cell 只出现批准的 biome ID；原生 Relief Icons 只按图标族和覆盖区域检查，精确坐标作为允许差异；
+- `regenerate_relief_icons`：biome 数据保持，terrain 图标层可重绘；水域和河流不生成 Relief Icons；
+- `Erase`：允许实体 ID、名称和数量变化，但必须有重建报告、引用完整性检查和变化记录；
+- `Risk`：必须有海岸线变化报告、old→new 实体映射或删除记录；映射信息不足但引用仍完整时只能 `review/unresolved`；
+- 活动聚落必须各自占用唯一的 pack cell，且 `burg.cell -> pack.cells.burg[cell] -> burg.i` 往返一致；重复占用、反向引用覆盖或其他悬空引用一律 `failed` 并回滚，不能降级为 `unresolved`；
 - 原生 SVG 关键分组仍存在；
 - 英文和中文 SVG 使用相同的编辑后地图几何和标签坐标；
 - 输出文件存在、非空且通过现有结构校验。
@@ -470,9 +590,19 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。只要仍�
 
 如果 seed、mapId 或页面证据无法取得，对应字段必须使用 `unavailable` 并附带 `unavailable_reason`；不得省略字段或静默写入空值。`request.user_text`、`agent_inferences` 和 `page_evidence` 必须分层保存，避免把推断写成用户要求或页面事实。
 
-## 12. 仓库结构调整
+## 12. M1 模块边界评审结论
 
-候选新增文件：
+M1 已根据 Azgaar 的真实编辑器模块、共享状态、派生副作用、回滚边界和 Skill 自然语言工作流完成模块边界评审，详细证据见 [`editing-module-boundary-review.md`](../skill/fantasy-map-generator-skill/references/editing-module-boundary-review.md)。最终采用五个职责模块：
+
+1. 共享编辑基础；
+2. 高度图编辑；
+3. 生物群系与 Relief Icons；
+4. 地点与标签；
+5. 验证与恢复。
+
+这五项是职责边界，不要求一项对应一个脚本。页面执行继续采用 UI-assisted 契约，不新增绑定特定浏览器工具的控制器。Keep、Erase 和 Risk 共用 Heightmap UI 入口，但必须保留独立策略和验收；Risk 的上游阻塞不能污染其他模块，也不能被共享入口掩盖。
+
+评审后的仓库规划：
 
 ```text
 docs/
@@ -483,6 +613,9 @@ skill/fantasy-map-generator-skill/
   references/
     edit-plan-schema.md
     editing-command-catalog.md
+    editing-evidence-index.md
+    editing-module-boundary-review.md
+    biome-relief-guide.md
     editing-safety-and-recovery.md
     map-state-snapshot.md
   scripts/
@@ -500,36 +633,46 @@ skill/fantasy-map-generator-skill/
     japan-edit/
 ```
 
-`SKILL.md` 只增加核心编辑流程和何时读取上述 references；详细 schema、命令和恢复步骤放在 references 中，避免主 Skill 过长。
+正式功能分支中的 `SKILL.md` 只增加核心编辑流程和何时读取最终确认的 references；详细 schema、页面命令、模块策略和恢复步骤放在 references 中。M1 探索分支不修改正式 `SKILL.md` 的触发描述、能力范围或执行流程。
 
-## 13. 脚本职责
+## 13. 评审后的模块职责
 
-### 13.1 `edit-plan-parser.mjs`
+### 13.1 共享编辑基础
 
-- 读取 JSON/YAML；
-- 校验首版操作族、风险确认和输出目录；
-- 输出统一对象；
-- 不操作浏览器或地图。
+- `edit-plan-parser.mjs` 读取 JSON/YAML，校验 operation family、风险确认、计划 hash 和输出隔离；
+- `selector-resolver.mjs` 解析 cell、burg、native label、added label 和 custom label 的稳定 selector；
+- 快照与 edit-record 共用状态枚举和证据字段；
+- 不操作浏览器，不包含任何 Azgaar 模式特有的恢复算法。
 
-### 13.2 `selector-resolver.mjs`
+### 13.2 高度图编辑
 
-- 解析由页面快照提供的 cell、地点和标签索引；
-- 将百分比区域转换为稳定 ID 集合；
-- 输出 `resolved`/`ambiguous`/`not_found`/`unsupported`；
-- 不允许名称模糊匹配直接进入执行。
+- 统一承载 `adjust_height`、`flatten`/Align 和 `smooth` 的页面契约；
+- Keep、Erase、Risk 使用同一 Heightmap UI 入口，但分别定义 filter、派生数据、确认、后置条件和回滚；
+- Keep 和 Erase 可以进入后续开发；Risk 保留 schema 和失败校验，但在官方修复复验前不得进入稳定执行路径；
+- 不修改或分发 Azgaar 源码补丁。
 
-### 13.3 `compare-map-snapshots.mjs`
+### 13.3 生物群系与 Relief Icons
 
-- 比较 before/after 快照；
-- 检查编辑掩膜外不变量；
-- 生成机器可读差异和人工摘要；
-- 不尝试完整解析或修改 `.map`。
+- 承载 `paint_biome` 和 `regenerate_relief_icons`；
+- 只接受已解析的陆地 cell，并拒绝通过 Biomes Editor 修改水域；
+- 验证 biome 语义变化、图标族和覆盖区域，把随机图标坐标记为允许差异；
+- 不与 Heightmap 的 OceanLayers 或水陆边界逻辑合并。
 
-### 13.4 `write-edit-record.mjs`
+### 13.4 地点与标签
 
-- 汇总计划、确认、执行、快照、验证和输出；
-- 使用固定状态枚举；
-- 不把 unresolved 结果写成 pass。
+- 地点语义编辑通过稳定 burg ID 更新 Azgaar 数据；
+- 原生 labels 和 `addedLabels` 属于页面内标签；导出后的 `customLabels` 属于 Skill SVG 后处理；
+- 三类对象共享 selector/record 基础，但各自保留持久化、重新生成和碰撞边界；
+- 首版不把非首都地点移动或地点增删升级为验收项。
+
+### 13.5 验证与恢复
+
+- `compare-map-snapshots.mjs` 比较 before/after 快照、编辑掩膜外不变量和派生数据差异；
+- `write-edit-record.mjs` 汇总计划、确认、页面证据、验证和输出，不把 `unresolved` 写成 `pass`；
+- 统一管理 `staging/`、`final/`、`review/`、`failed/`，失败时重新加载只读源 `.map`；
+- Risk 必须额外检查活动 burg 的 cell 唯一性和双向引用，发现冲突立即 `failed` 并回滚。
+
+模块依赖方向固定为“领域模块依赖共享基础和验证恢复”；领域模块之间不互相调用。这样 Risk 等待上游时，Keep/Erase、生物群系/Relief Icons 和地点/标签仍可独立开发、测试和合并，但整个 v0.3.0 Release 仍遵守 Risk 的发布门槛。
 
 ## 14. 测试策略
 
@@ -540,16 +683,21 @@ skill/fantasy-map-generator-skill/
 - 高风险操作未确认；
 - selector 唯一命中、零命中、多命中；
 - bbox 百分比边界、非空多 cell 集合和 cell 集合确定性；
+- `flatten` 目标高度/区间和 `smooth` 次数/强度越界时拒绝，二者出现陆海阈值变化时拒绝；
 - 实体 selector 多命中必须停止，但区域 selector 多 cell 必须允许；
-- native_label、custom_label 和 place 三种 target subtype 的矩阵分支；
+- native_label、added_label、custom_label 和 place 四种 target subtype 的矩阵分支；
 - 计划在批准后修改 selector、参数、源文件或输出路径时 hash 不匹配并拒绝执行；
 - `source.svg` 缺失时的重新导出和拒绝两种路径；
 - source/staging/final/review/failed 任意两者经 realpath 解析为同一路径时拒绝；
 - staging 验证失败后不得生成 final，失败产物进入隔离目录；
-- 派生数据矩阵仍有 `experiment_required` 时阻止 M2；
+- 派生数据矩阵仍有 `experiment_required` 时阻止对应能力进入 M2；存在 `blocked_by_upstream_restore_conflict` 时只阻止 Risk 稳定实现和 v0.3.0 Release，不阻止模块边界评审已放行的其他 M2 工作；
 - seed/mapId unavailable 时必须包含原因；
 - 用户请求、智能体推断和页面证据分层记录；
 - before/after 不变量 pass/fail；
+- `Keep`、`Erase`、`Risk` 三种模式分别覆盖成功、重算副作用、回滚和 unresolved 场景；
+- `paint_biome` 覆盖陆地目标、水域拒绝、森林/针叶林/湿地图标族和保存/重载场景；
+- `regenerate_relief_icons` 覆盖随机位置差异、河流/水域不绘制和双语 SVG 输出；
+- `Risk` 后置快照出现重复 burg cell 或 `burg.cell` 反向引用不一致时必须判为 `failed` 并触发回滚；
 - edit-record 四种状态；
 - Windows 路径、空格和 UTF-8 中文。
 
@@ -560,6 +708,9 @@ skill/fantasy-map-generator-skill/
 - 加载现有 `.map`；
 - 提取 before snapshot；
 - 执行有限地形编辑；
+- 分别执行 `Keep`、`Erase`、`Risk` 高度图模式；
+- 在 `Keep` 中分别执行 `adjust_height`、`flatten` 和 `smooth`；
+- 执行至少一种陆地 biome 编辑并重绘原生 Relief Icons；
 - 执行地点或标签编辑；
 - 保存、重新加载和导出；
 - 保存后重新加载时验证 selector 所需 ID 的稳定性或记录映射变化；
@@ -572,6 +723,7 @@ skill/fantasy-map-generator-skill/
 
 - 从已验证的原创地图创建只读源工件；
 - 在指定陆地区域增加或削弱一段山地；
+- 在另一块陆地区域改为森林、针叶林或湿地，并验证原生 Relief Icons；
 - 修改一个宗门或城市名称/标签；
 - 验证未修改区域、双语输出和记录。
 
@@ -579,6 +731,7 @@ skill/fantasy-map-generator-skill/
 
 - 继续使用日本宏观轮廓和四大岛布局；
 - 在不改变海岸线的前提下调整一个陆地区域的高度；
+- 默认使用 `Keep`；`Erase` 或 `Risk` 只有在 edit-plan 明确允许放宽宏观轮廓政策并再次确认时才可用于该案例；
 - 修改一个幻想地点或标签；
 - 验证 country-reference 风险记录和双语一致性。
 
@@ -609,7 +762,14 @@ python -X utf8 <installed-skill-creator>/scripts/quick_validate.py `
 
 - 完成第 5 节实验；
 - 建立 `editing-command-catalog.md`；
+- 建立 `editing-evidence-index.md`，归档逻辑工件名、大小、SHA-256 和证据边界，不提交大型地图产物；
+- 建立 `biome-relief-guide.md`；
+- 建立 `risk-restore-compatibility-assessment.md`，记录六案例失败、上游报告、等待维护者和不采用本地补丁的决定；
 - 明确每个编辑族的稳定入口、fallback 和派生数据策略。
+- Risk 当前 6 轮含聚落地图实验均为结构失败；Issue #1565 和复现附件已提交，上游 `master` 复核仍有相同覆盖写入。M1 不再做普通换图实验或本地源码补丁。
+- 建立 `editing-module-boundary-review.md`，并按第 12、13 节锁定五个职责模块。
+
+M1 调研与模块边界评审已完成。其输出允许不依赖 Risk 的模块进入 M2；Risk 保持 `reported_upstream / waiting_for_maintainer`，不视为 M1 未完成的重复实验任务，但继续阻止 Risk 稳定实现和 v0.3.0 发布。
 
 ### M2：数据契约和纯脚本
 
@@ -618,12 +778,21 @@ python -X utf8 <installed-skill-creator>/scripts/quick_validate.py `
 - 实现 snapshot comparison 和 edit-record；
 - 完成单元测试。
 
-### M3：地形/高度图编辑闭环
+### M3：三模式地形/高度图编辑闭环
 
 - 真实页面执行；
 - 高风险确认；
+- `Keep`、`Erase`、`Risk` 各自的派生数据报告和回滚；
 - 保存、重载、导出和回滚；
 - 完成武侠案例的地形编辑。
+
+Keep 和 Erase 可先实现并分别验收。Risk 只保留计划解析、失败检测和回滚契约；官方修复通过真实页面复验前，不接入稳定执行路径，M3 整体完成状态保持阻塞。
+
+### M3.1：生物群系和 Relief Icons 闭环
+
+- 完成至少一个森林、针叶林或湿地的真实页面案例；
+- 验证 `paint_biome`、`regenerate_relief_icons`、水域拒绝和保存/重载；
+- 记录随机图标位置差异，不把精确坐标当作不变量。
 
 ### M4：地点/标签编辑闭环
 
@@ -647,17 +816,20 @@ python -X utf8 <installed-skill-creator>/scripts/quick_validate.py `
 chore/v0.3.0-editing-discovery
 ```
 
-该分支只允许提交源码定位、真实页面实验、命令目录、派生数据矩阵和验证证据，不实现正式功能。M1 通过并合并回 `main` 后，才能从最新 `main` 创建：
+该分支只允许提交源码定位、真实页面实验、命令目录、派生数据矩阵、模块边界评审和验证证据，不实现正式功能，也不得修改正式 `SKILL.md` 的触发描述、能力范围或执行流程。M1 文档经项目所有者确认并合并回 `main` 后，已验证且不依赖 Risk 的职责可以从最新 `main` 创建：
 
 ```text
 feat/v0.3.0-editing-foundation
 feat/heightmap-editing
+feat/biome-relief-editing
 feat/place-label-editing
 feat/edit-validation
 docs/v0.3.0
 ```
 
 所有 topic branch 都从当时最新的 `main` 创建并逐个通过 PR 合并，不从长期 foundation 分支继续分叉。`feat/v0.3.0-editing-foundation` 只负责已验证后的数据契约和公共脚本骨架，合并后立即结束。
+
+`feat/heightmap-editing` 先实现 Keep 和 Erase；Risk 稳定执行必须等待官方修复进入可锁定基线并通过独立复验，不能把本地 Azgaar 源码补丁混入该分支。其他 topic branch 不因 Risk 等待上游而暂停。
 
 一个分支只处理一个主题。中国参考案例继续保持本地验证状态，不进入 v0.3.0 Git 提交或 Release。
 
@@ -667,7 +839,12 @@ docs/v0.3.0
 | --- | --- |
 | Azgaar 编辑函数不是稳定全局入口 | 第一阶段源码定位和页面实测；必要时使用 UI-assisted fallback |
 | 高度修改触发大范围派生数据重算 | 限制编辑掩膜和高度范围；建立 preserve/regenerate/invalidate 矩阵 |
-| 编辑跨越陆海阈值改变海岸线 | 首版默认禁止，检测到后拒绝执行 |
+| `Keep` 编辑跨越陆海阈值 | 拒绝执行；`Risk` 只有显式 `allow_bounded_change` + 用户批准才允许尝试 |
+| `Erase` 派生数据重建产生实体变化 | 记录 rebuild/entity diff；旧实体不作为不变量 |
+| `Risk` 恢复结果破坏引用 | Issue #1565 已报告并附复现；等待官方修复，不采用本地源码补丁；修复复验前阻止稳定执行和 Release，引用不完整时 failed 并回滚 |
+| biome 编辑只改变批准的陆地 cell | 解析前后 land/water，水域目标直接拒绝并回滚 |
+| Relief Icons 重绘具有随机性 | 记录图标族/覆盖区域和允许差异，不比较精确坐标 |
+| 海洋被误当成 biome 图标编辑 | 使用 Heightmap/OceanLayers，明确 Marine 不生成 Relief Icons |
 | selector 命中错误对象 | 使用稳定 ID/解析后的 cell 集合；实体 selector 多命中立即停止，区域 selector 校验 cell 数量范围 |
 | 保存失败留下半修改页面 | 只读源工件 + staging/final/review/failed 隔离 + 失败后重新加载源 `.map` |
 | before/after 安全或结构不变量差异超限 | 状态写为 failed；只有结构和安全验证通过但存在允许人工处理的视觉/标签问题时才写 unresolved |
@@ -678,11 +855,12 @@ docs/v0.3.0
 
 只有同时满足以下条件，v0.3.0 才可进入发布准备：
 
-- 两个首版编辑族均通过真实 Release 页面闭环；
+- 三种高度图模式和地点/标签编辑均通过真实 Release 页面闭环；
+- 至少一种陆地 biome 编辑和原生 Relief Icons 重绘通过真实 Release 页面闭环；
 - 页面入口、fallback 和源码证据写入编辑命令目录；
-- 派生数据矩阵不再包含 `experiment_required`；
+- 派生数据矩阵不再包含 `experiment_required` 或 `blocked_by_upstream_restore_conflict`；
 - edit-plan、selector、snapshot 和 edit-record 脚本及测试完成；
-- 地形编辑不改变海岸线拓扑，编辑掩膜外不变量通过；
+- `Keep` 的海岸线和编辑掩膜外不变量通过；`Erase` 的重建报告和 `Risk` 的恢复/海岸线报告通过；
 - 地点/标签编辑使用稳定 ID，非目标对象不变；
 - 高风险操作有用户确认记录；
 - 失败场景能够恢复源地图；
