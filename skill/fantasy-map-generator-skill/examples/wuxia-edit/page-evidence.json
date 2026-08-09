@@ -1,0 +1,10 @@
+{
+  "page_evidence": [
+    "Azgaar v1.124 (application 1.125.0) loaded seed 973138312 at 960x1280 in the same page context.",
+    "Heightmap Keep mode used the only-land-cells filter with Raise, radius 18, and Power 7; the page reported 7 changed cells and each approved height increased by exactly 7.",
+    "Biomes Manual mode selected built-in biome ID 9 (Taiga), brush size 15; the native editor filters brush selections through isLand before applying the change, and 9 approved pack cells changed (Taiga count 368 to 377).",
+    "The page ran the native Regenerate Relief Icons action; the final SVG contained 8685 icons across the recorded families with no water or river icon placements in the validation summary.",
+    "Burg ID 14 changed from Baghshad to Huashan Sect and the native SVG label burgLabel14 reflected the new name.",
+    "The edited map was saved, reloaded, and exported as .map, PNG, English SVG, and Chinese SVG; English/Chinese SVG geometry hashes matched."
+  ]
+}

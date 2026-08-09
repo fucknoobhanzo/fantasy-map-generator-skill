@@ -1,0 +1,545 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "wuxia-edit-20260809",
+  "requested_at": "2026-08-09T16:30:00+08:00",
+  "completed_at": "2026-08-09T08:27:20.236Z",
+  "status": "pass",
+  "request": {
+    "user_text": "继续 v0.3.0 开发, 完成武侠地图真实编辑案例",
+    "agent_inferences": [
+      "Keep edits remain on land cells and preserve the coastline.",
+      "Taiga painting uses the native biome editor land-cell filter.",
+      "English and Chinese SVG variants share the same edited map geometry."
+    ],
+    "page_evidence": [
+      "Azgaar v1.124 (application 1.125.0) loaded seed 973138312 at 960x1280 in the same page context.",
+      "Heightmap Keep mode used the only-land-cells filter with Raise, radius 18, and Power 7; the page reported 7 changed cells and each approved height increased by exactly 7.",
+      "Biomes Manual mode selected built-in biome ID 9 (Taiga), brush size 15; the native editor filters brush selections through isLand before applying the change, and 9 approved pack cells changed (Taiga count 368 to 377).",
+      "The page ran the native Regenerate Relief Icons action; the final SVG contained 8685 icons across the recorded families with no water or river icon placements in the validation summary.",
+      "Burg ID 14 changed from Baghshad to Huashan Sect and the native SVG label burgLabel14 reflected the new name.",
+      "The edited map was saved, reloaded, and exported as .map, PNG, English SVG, and Chinese SVG; English/Chinese SVG geometry hashes matched."
+    ]
+  },
+  "source": {
+    "map": "source.map",
+    "svg": "before.en-US.svg",
+    "svg_resolution": "provided",
+    "source_map_hash": "sha256:50d30dc0039a29627bb2cd69bd24744bbbe720c44dd0b26d0fc246f426d8ce65",
+    "source_svg_hash": "sha256:dacb7a08c364ed4d42f408e896c1aab41a072e658766aae8f93da8b11385f9f8",
+    "generation_record_hash": "sha256:d7f3a7a856b33679362967e34f626a90773fcfa372d0d9507be8a40ac6bf19db",
+    "seed": "973138312",
+    "map_id_before": 1786260221285
+  },
+  "confirmation": {
+    "required": true,
+    "status": "approved",
+    "user_acknowledged_at": "2026-08-09T16:32:00+08:00",
+    "user_confirmation_text": "继续",
+    "plan_hash": "sha256:4692ad602cc8eb26e9a4f3ed1b66984b637f635ca2811d7ef29fbbae81738434",
+    "computed_plan_hash": "sha256:4692ad602cc8eb26e9a4f3ed1b66984b637f635ca2811d7ef29fbbae81738434",
+    "hash_matches": true
+  },
+  "execution_readiness": {
+    "status": "ready",
+    "blockers": []
+  },
+  "resolved_targets": [
+    {
+      "operation_id": "wuxia-height-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "terrain_region",
+      "requested": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "confidence": "high",
+      "warnings": []
+    },
+    {
+      "operation_id": "wuxia-biome-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "biome_region",
+      "requested": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "confidence": "high",
+      "warnings": []
+    },
+    {
+      "operation_id": "wuxia-place-001",
+      "status": "resolved",
+      "selector": "burg_id",
+      "subtype": "place",
+      "requested": 14,
+      "matched_ids": [
+        14
+      ],
+      "confidence": "high",
+      "warnings": []
+    }
+  ],
+  "operations": [
+    {
+      "id": "wuxia-height-001",
+      "status": "pass",
+      "page_entry": "Heightmap editor / Keep / Raise",
+      "heightmap_mode": "keep",
+      "brush": {
+        "action": "raise",
+        "radius": 18,
+        "power": 7,
+        "filter": "only land cells"
+      },
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "before_heights": [
+        49,
+        28,
+        56,
+        33,
+        24,
+        52,
+        29
+      ],
+      "after_heights": [
+        56,
+        35,
+        63,
+        40,
+        31,
+        59,
+        36
+      ],
+      "changed_cells": 7,
+      "save_reload_persisted": true,
+      "warnings": []
+    },
+    {
+      "id": "wuxia-biome-001",
+      "status": "pass",
+      "page_entry": "Biomes editor / Manual / Taiga",
+      "biome_id": 9,
+      "biome_name": "Taiga",
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "changed_cells": 9,
+      "taiga_cells_before": 368,
+      "taiga_cells_after": 377,
+      "relief_icons_regenerated": true,
+      "warnings": []
+    },
+    {
+      "id": "wuxia-place-001",
+      "status": "pass",
+      "page_entry": "Burg editor / rename",
+      "burg_id": 14,
+      "before_name": "Baghshad",
+      "after_name": "Huashan Sect",
+      "svg_label_id": "burgLabel14",
+      "save_reload_persisted": true,
+      "warnings": []
+    }
+  ],
+  "derived_data_policy": {
+    "wuxia-height-001": "preserve",
+    "wuxia-biome-001": "edited",
+    "wuxia-place-001": "edited"
+  },
+  "before_snapshot": "before-snapshot.json",
+  "after_snapshot": "after-snapshot.json",
+  "map_id_after": 1786260539263,
+  "invariants": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "973138312"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1786260221285
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786260539263
+    },
+    {
+      "name": "wuxia-height-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ]
+    },
+    {
+      "name": "wuxia-height-001:approved_target",
+      "status": "pass",
+      "expected": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "before": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "after": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ]
+    },
+    {
+      "name": "wuxia-height-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-height-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "wuxia-height-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "wuxia-height-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "wuxia-height-001:target_height",
+      "status": "pass",
+      "before": "sha256:44eafbd555d963801afec821d8ec33b8b5e496d1b7c17d869d5f2d9605ad8813",
+      "after": "sha256:23b0e5cdad045cff1d86c025ffad812ce877a1d796be3c296aad5942ffda764d"
+    },
+    {
+      "name": "wuxia-height-001:target_effect",
+      "status": "pass",
+      "changed_cells": 7
+    },
+    {
+      "name": "wuxia-height-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:approved_height_result",
+      "status": "pass",
+      "mismatches": []
+    },
+    {
+      "name": "wuxia-height-001:changed_cell_count",
+      "status": "pass",
+      "reported": 7,
+      "measured": 7
+    },
+    {
+      "name": "wuxia-height-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "wuxia-height-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-height-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "wuxia-height-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ]
+    },
+    {
+      "name": "wuxia-biome-001:approved_target",
+      "status": "pass",
+      "expected": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "before": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "after": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ]
+    },
+    {
+      "name": "wuxia-biome-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-biome-001:outside_biome",
+      "status": "pass",
+      "field": "invariants.outside_biome_hash"
+    },
+    {
+      "name": "wuxia-biome-001:target_biome",
+      "status": "pass",
+      "invalid_cell_ids": []
+    },
+    {
+      "name": "wuxia-biome-001:target_effect",
+      "status": "pass",
+      "changed_cells": 9
+    },
+    {
+      "name": "wuxia-biome-001:relief_icons",
+      "status": "pass",
+      "families": {
+        "grass": 2795,
+        "deciduous": 2374,
+        "swamp": 1262,
+        "hill": 1203,
+        "acacia": 482,
+        "conifer": 343,
+        "mount": 163,
+        "palm": 53,
+        "dune": 10
+      }
+    },
+    {
+      "name": "wuxia-place-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        14
+      ]
+    },
+    {
+      "name": "wuxia-place-001:approved_target",
+      "status": "pass",
+      "expected": [
+        14
+      ],
+      "before": [
+        14
+      ],
+      "after": [
+        14
+      ]
+    },
+    {
+      "name": "wuxia-place-001:target_effect",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:f865642c032a38fd6eb12572dee73e909ecfcd087b359d5662c03614c962a8fe",
+        "zh-CN": "sha256:f865642c032a38fd6eb12572dee73e909ecfcd087b359d5662c03614c962a8fe"
+      }
+    }
+  ],
+  "outputs": {
+    "staging_directory": "session/staging",
+    "final_directory": "session/final",
+    "review_directory": "session/review",
+    "failed_directory": "session/failed",
+    "map": "session/final/wuxia-edit.map",
+    "png": "session/final/wuxia-edit.png",
+    "svg_en": "session/final/wuxia-edit.en-US.svg",
+    "svg_zh": "session/final/wuxia-edit.zh-CN.svg"
+  },
+  "warnings": [],
+  "failures": [],
+  "unresolved": [],
+  "azgaar_release": "v1.124",
+  "application_version": "1.125.0",
+  "commands": [
+    "regenerateMap",
+    "exportToJson",
+    "exportToSvg",
+    "exportToPng",
+    "saveMap"
+  ]
+}

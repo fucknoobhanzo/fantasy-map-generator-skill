@@ -10,7 +10,7 @@ Fantasy Map Generator Skill 是一个面向智能体的通用 Skill，用于配�
 
 ## 项目状态
 
-- 当前已发布版本：`v0.2.0`
+- 当前已发布版本：`v0.3.0`
 - 兼容的 Azgaar Release：`v1.124`
 
 ## 兼容版本
@@ -37,6 +37,18 @@ Fantasy Map Generator Skill 是一个面向智能体的通用 Skill，用于配�
 - [基于 Natural Earth 提取的参考几何](skill/fantasy-map-generator-skill/examples/japan-reference/reference-geometry.geojson)
 
 这个案例是艺术化的奇幻地图，不是 GIS 地图，也不是对日本现实政治边界的权威陈述。仓库在输出旁边记录了公开资料来源、风险确认、语言映射、字体测量状态和碰撞报告。
+
+## 武侠编辑案例
+
+原创模式的武侠案例展示了 v0.3.0 在同一张已保存地图上的受保护编辑：7 个陆地 grid cell 高度各增加 `+7`，9 个陆地 pack cell 改为 Taiga 并重新生成原生 Relief Icons，同时将 Burg `14` 改名为 `Huashan Sect`。这是虚构设定，不是现实国家参考地图。
+
+- [完整 PNG（960×1280）](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.png)
+- [英文 SVG](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.en-US.svg)
+- [中文 SVG](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.zh-CN.svg)
+- [编辑后的 `.map`](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.map)
+- [编辑计划](skill/fantasy-map-generator-skill/examples/wuxia-edit/edit-plan.json)
+- [编辑记录](skill/fantasy-map-generator-skill/examples/wuxia-edit/edit-record.json)
+- [比较报告](skill/fantasy-map-generator-skill/examples/wuxia-edit/comparison.json)
 
 ## 宿主环境需要具备什么
 

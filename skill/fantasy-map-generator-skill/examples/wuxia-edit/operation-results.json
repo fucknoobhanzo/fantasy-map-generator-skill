@@ -1,0 +1,80 @@
+{
+  "operations": [
+    {
+      "id": "wuxia-height-001",
+      "status": "pass",
+      "page_entry": "Heightmap editor / Keep / Raise",
+      "heightmap_mode": "keep",
+      "brush": {
+        "action": "raise",
+        "radius": 18,
+        "power": 7,
+        "filter": "only land cells"
+      },
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "before_heights": [
+        49,
+        28,
+        56,
+        33,
+        24,
+        52,
+        29
+      ],
+      "after_heights": [
+        56,
+        35,
+        63,
+        40,
+        31,
+        59,
+        36
+      ],
+      "changed_cells": 7,
+      "save_reload_persisted": true,
+      "warnings": []
+    },
+    {
+      "id": "wuxia-biome-001",
+      "status": "pass",
+      "page_entry": "Biomes editor / Manual / Taiga",
+      "biome_id": 9,
+      "biome_name": "Taiga",
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "changed_cells": 9,
+      "taiga_cells_before": 368,
+      "taiga_cells_after": 377,
+      "relief_icons_regenerated": true,
+      "warnings": []
+    },
+    {
+      "id": "wuxia-place-001",
+      "status": "pass",
+      "page_entry": "Burg editor / rename",
+      "burg_id": 14,
+      "before_name": "Baghshad",
+      "after_name": "Huashan Sect",
+      "svg_label_id": "burgLabel14",
+      "save_reload_persisted": true,
+      "warnings": []
+    }
+  ]
+}

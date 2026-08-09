@@ -1,0 +1,329 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "wuxia-edit-20260809",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "973138312"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1786260221285
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786260539263
+    },
+    {
+      "name": "wuxia-height-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ]
+    },
+    {
+      "name": "wuxia-height-001:approved_target",
+      "status": "pass",
+      "expected": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "before": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "after": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ]
+    },
+    {
+      "name": "wuxia-height-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-height-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "wuxia-height-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "wuxia-height-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "wuxia-height-001:target_height",
+      "status": "pass",
+      "before": "sha256:44eafbd555d963801afec821d8ec33b8b5e496d1b7c17d869d5f2d9605ad8813",
+      "after": "sha256:23b0e5cdad045cff1d86c025ffad812ce877a1d796be3c296aad5942ffda764d"
+    },
+    {
+      "name": "wuxia-height-001:target_effect",
+      "status": "pass",
+      "changed_cells": 7
+    },
+    {
+      "name": "wuxia-height-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-height-001:approved_height_result",
+      "status": "pass",
+      "mismatches": []
+    },
+    {
+      "name": "wuxia-height-001:changed_cell_count",
+      "status": "pass",
+      "reported": 7,
+      "measured": 7
+    },
+    {
+      "name": "wuxia-height-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "wuxia-height-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-height-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "wuxia-height-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ]
+    },
+    {
+      "name": "wuxia-biome-001:approved_target",
+      "status": "pass",
+      "expected": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "before": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "after": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ]
+    },
+    {
+      "name": "wuxia-biome-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "wuxia-biome-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "wuxia-biome-001:outside_biome",
+      "status": "pass",
+      "field": "invariants.outside_biome_hash"
+    },
+    {
+      "name": "wuxia-biome-001:target_biome",
+      "status": "pass",
+      "invalid_cell_ids": []
+    },
+    {
+      "name": "wuxia-biome-001:target_effect",
+      "status": "pass",
+      "changed_cells": 9
+    },
+    {
+      "name": "wuxia-biome-001:relief_icons",
+      "status": "pass",
+      "families": {
+        "grass": 2795,
+        "deciduous": 2374,
+        "swamp": 1262,
+        "hill": 1203,
+        "acacia": 482,
+        "conifer": 343,
+        "mount": 163,
+        "palm": 53,
+        "dune": 10
+      }
+    },
+    {
+      "name": "wuxia-place-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        14
+      ]
+    },
+    {
+      "name": "wuxia-place-001:approved_target",
+      "status": "pass",
+      "expected": [
+        14
+      ],
+      "before": [
+        14
+      ],
+      "after": [
+        14
+      ]
+    },
+    {
+      "name": "wuxia-place-001:target_effect",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:f865642c032a38fd6eb12572dee73e909ecfcd087b359d5662c03614c962a8fe",
+        "zh-CN": "sha256:f865642c032a38fd6eb12572dee73e909ecfcd087b359d5662c03614c962a8fe"
+      }
+    }
+  ],
+  "failures": [],
+  "unresolved": [],
+  "warnings": []
+}

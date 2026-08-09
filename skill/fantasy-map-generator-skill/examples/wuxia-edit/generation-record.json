@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.3",
+  "azgaar_release": "v1.124",
+  "azgaar_commit": "15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e",
+  "application_version": "1.125.0",
+  "seed": "973138312",
+  "map_id": "1786260221285",
+  "commands": [
+    "regenerateMap",
+    "exportToJson",
+    "exportToSvg",
+    "exportToPng",
+    "saveMap"
+  ],
+  "case_id": "wuxia-edit-20260809"
+}

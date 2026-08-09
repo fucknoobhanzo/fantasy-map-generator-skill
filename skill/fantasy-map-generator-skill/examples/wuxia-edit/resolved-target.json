@@ -1,0 +1,75 @@
+{
+  "status": "resolved",
+  "plan_id": "wuxia-edit-20260809",
+  "resolutions": [
+    {
+      "operation_id": "wuxia-height-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "terrain_region",
+      "requested": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "matched_ids": [
+        4127,
+        4128,
+        4214,
+        4215,
+        4216,
+        4301,
+        4302
+      ],
+      "confidence": "high",
+      "warnings": []
+    },
+    {
+      "operation_id": "wuxia-biome-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "biome_region",
+      "requested": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "matched_ids": [
+        1060,
+        1063,
+        1133,
+        1134,
+        1135,
+        1136,
+        1202,
+        1203,
+        1204
+      ],
+      "confidence": "high",
+      "warnings": []
+    },
+    {
+      "operation_id": "wuxia-place-001",
+      "status": "resolved",
+      "selector": "burg_id",
+      "subtype": "place",
+      "requested": 14,
+      "matched_ids": [
+        14
+      ],
+      "confidence": "high",
+      "warnings": []
+    }
+  ],
+  "blockers": []
+}

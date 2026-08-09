@@ -50,18 +50,22 @@
 
 ## 原创武侠编辑案例
 
-案例 ID：`wuxia-edit-20260809`；页面版本 `1.125.0`，Azgaar Release `v1.124`，seed `973138312`。该案例在同一页面上下文完成高度、biome/Relief Icons 和地点语义编辑，保存、重载并导出 `.map`、PNG、英文 SVG 和中文 SVG。
+案例目录：`examples/wuxia-edit/`；案例 ID：`wuxia-edit-20260809`；页面版本 `1.125.0`，Azgaar Release `v1.124`，seed `973138312`。该原创模式案例在同一页面上下文完成高度、biome/Relief Icons 和地点语义编辑，保存、重载并导出 `.map`、完整 PNG、英文 SVG 和中文 SVG。
 
-| 逻辑工件名 | bytes | SHA-256 |
+| 版本化工件名 | bytes | SHA-256 |
 | --- | ---: | --- |
-| `wuxia-edit-20260809/edit-record.json` | 12839 | `0FDC7F5B7B6A5F20512EC175F71C0DCC220728B8982FBBCF8464DBC5E769D007` |
-| `wuxia-edit-20260809/comparison.json` | 6741 | `8DA880C641A04A9B9C831A734F9EF13BDBA60049985A3A17902F54F9C36FC18` |
-| `wuxia-edit-20260809/final.map` | 4930559 | `CA250E9B301BE4767F4D68CCF1FB88B1FB94198396E7467F48FC79596612E19B` |
-| `wuxia-edit-20260809/final.png` | 927401 | `3613C10EBD7577407D52B1ED37A02B74EB248B7033624954858EF429C6258DDD` |
-| `wuxia-edit-20260809/final.en-US.svg` | 1629947 | `C5BAC22D8900AC51D8710E72B58132AC1C266FFF2B81B76379EC10E8F8BE92CE` |
-| `wuxia-edit-20260809/final.zh-CN.svg` | 1629967 | `8CA05DD9294DA687A5DB60A88E2756DE0177605585D19A9EAA0652B64EDA9B69` |
+| `source.map` | 4192100 | `50D30DC0039A29627BB2CD69BD24744BBBE720C44DD0B26D0FC246F426D8CE65` |
+| `before.en-US.svg` | 891491 | `DACB7A08C364ED4D42F408E896C1AAB41A072E658766AAE8F93DA8B11385F9F8` |
+| `generation-record.json` | 361 | `D7F3A7A856B33679362967E34F626A90773FCFA372D0D9507BE8A40AC6BF19DB` |
+| `edit-plan.json` | 3295 | `5D9BC6A8B5CB085D2292A4AA5D061A78ED5F5A9B990F51CDFA29C4280513425F` |
+| `edit-record.json` | 12705 | `BF86742C8DEE2FFF5687491D60B2D7A7BDA1BD8F3C27CB7F2D6A27F885973F08` |
+| `comparison.json` | 6741 | `8DA8806C641A04A9B9C831A734F9EF13BDBA60049985A3A17902F54F9C36FC18` |
+| `session/final/wuxia-edit.map` | 4930559 | `CA250E9B301BE4764F4D68CCF1FB88B1FB94198396E7467F48FC79596612E19B` |
+| `session/final/wuxia-edit.png` | 1483028 | `ECA256300CC29DDB420C7DDB6863B48EBED300365EB78E85E931A237A18529A2` |
+| `session/final/wuxia-edit.en-US.svg` | 1629947 | `C5BAC22D8900AC51D8710E72B58132AC1C266FFF2B81B76379EC10E8F8BE92CE` |
+| `session/final/wuxia-edit.zh-CN.svg` | 1629967 | `8CA05DD9294DA687A5DB60A88E2756DE0177605585D19A9EAA0652B64EDA9B69` |
 
-实测摘要：7 个陆地 grid cell 各自高度 `+7`；9 个陆地 pack cell 改为内置 Taiga，Taiga 数量 `368 -> 377`；原生 Relief Icons 共记录 `8685` 个；Burg ID `14` 从 `Baghshad` 改名为 `Huashan Sect`。比较报告共 46 项检查，failures/unresolved 均为 0；中英文 SVG 几何 hash 相同。运行时地图和图像只保留在本地忽略目录，不作为仓库版本化案例。
+实测摘要：7 个陆地 grid cell 各自高度 `+7`；9 个陆地 pack cell 改为内置 Taiga，Taiga 数量 `368 -> 377`；原生 Relief Icons 共记录 `8685` 个；Burg ID `14` 从 `Baghshad` 改名为 `Huashan Sect`。比较报告共 46 项检查，failures/unresolved 均为 0；中英文 SVG 几何 hash 相同。完整 PNG 使用与 SVG 相同的 `960×1280` 地图范围。该案例是原创虚构设定，不属于现实国家参考案例。
 
 ## Biome / Relief Icons 工件
 

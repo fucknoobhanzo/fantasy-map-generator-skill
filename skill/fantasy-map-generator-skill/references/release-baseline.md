@@ -66,6 +66,18 @@ the values above are the tracked evidence summary.
 - Transaction evidence: `edit-record.json` contains the approved plan binding, resolved target, operation result, before/after snapshot paths, four page-evidence entries, and `session/final` output routing
 - Scope boundary: this verifies only `Keep + land filter + one-land-cell adjust_height`; Erase and Risk are not covered by this passing result
 
+## v0.3.0 guarded-edit verification: Original Wuxia case
+
+- Verified at: `2026-08-09`
+- Case: `examples/wuxia-edit/`
+- Source: original-mode `.map` and pre-edit English SVG; seed `973138312`
+- Approved operations: seven land grid cells raised by `+7`; nine land pack cells painted Taiga with native Relief Icons regenerated; Burg `14` renamed to `Huashan Sect`
+- Persistence: the edited `.map` was saved and loaded again in the Release page; all three approved operations remained persisted
+- Snapshot comparison: `status=pass`, 46 invariant checks, including target resolution, exact height delta, land-only biome scope, Relief Icons counts, and label update; no failures or unresolved items
+- Outputs: `.map` 4,930,559 bytes; full PNG 1,483,028 bytes at `960×1280`; English SVG 1,629,947 bytes; Chinese SVG 1,629,967 bytes
+- Locale evidence: English and Chinese SVG geometry hashes match
+- Scope boundary: this is an original fictional setting; it does not validate country-reference preservation, Erase, or Risk, and it does not claim a separate collision report
+
 ## Previous country-reference case (Japan-inspired, superseded)
 
 This earlier case used a random `archipelago` template and therefore tested only

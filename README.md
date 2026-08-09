@@ -10,7 +10,7 @@ This README is the human-facing project overview. The agent-facing execution rul
 
 ## Project status
 
-- Latest published release: `v0.2.0`
+- Latest published release: `v0.3.0`
 - Compatible Azgaar Release: `v1.124`
 
 ## Compatibility
@@ -37,6 +37,18 @@ The Japan case is the main country-reference example. It preserves the supplied 
 - [Natural Earth-derived reference geometry](skill/fantasy-map-generator-skill/examples/japan-reference/reference-geometry.geojson)
 
 The case is an artistic fantasy transformation, not a GIS map or an authoritative statement about Japan's political boundaries. The repository records the public data sources, risk acknowledgement, language mappings, font measurement state, and collision reports beside the outputs.
+
+## Wuxia editing example
+
+The original-mode Wuxia case demonstrates v0.3.0 guarded editing on one saved map: seven land grid cells raised by `+7`, nine land pack cells painted Taiga with native Relief Icons regenerated, and Burg `14` renamed to `Huashan Sect`. It is a fictional setting, not a real-world country-reference map.
+
+- [Full PNG (960x1280)](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.png)
+- [English SVG](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.en-US.svg)
+- [中文 SVG](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.zh-CN.svg)
+- [Edited `.map`](skill/fantasy-map-generator-skill/examples/wuxia-edit/session/final/wuxia-edit.map)
+- [Edit plan](skill/fantasy-map-generator-skill/examples/wuxia-edit/edit-plan.json)
+- [Edit record](skill/fantasy-map-generator-skill/examples/wuxia-edit/edit-record.json)
+- [Comparison report](skill/fantasy-map-generator-skill/examples/wuxia-edit/comparison.json)
 
 ## What the host environment needs
 

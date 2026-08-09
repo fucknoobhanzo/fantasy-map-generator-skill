@@ -1,0 +1,48 @@
+{
+  "case_id": "wuxia-edit-20260809",
+  "seed": "973138312",
+  "map_id_before": 1786260221285,
+  "map_id_after": 1786260539263,
+  "height_cells": [
+    4127,
+    4128,
+    4214,
+    4215,
+    4216,
+    4301,
+    4302
+  ],
+  "height_delta": 7,
+  "biome_id": 9,
+  "biome_name": "Taiga",
+  "biome_cells": [
+    1060,
+    1063,
+    1133,
+    1134,
+    1135,
+    1136,
+    1202,
+    1203,
+    1204
+  ],
+  "taiga_before": 368,
+  "taiga_after": 377,
+  "burg_id": 14,
+  "before_name": "Baghshad",
+  "after_name": "Huashan Sect",
+  "relief_icons": {
+    "total": 8685,
+    "families": {
+      "grass": 2795,
+      "deciduous": 2374,
+      "swamp": 1262,
+      "hill": 1203,
+      "acacia": 482,
+      "conifer": 343,
+      "mount": 163,
+      "palm": 53,
+      "dune": 10
+    }
+  }
+}

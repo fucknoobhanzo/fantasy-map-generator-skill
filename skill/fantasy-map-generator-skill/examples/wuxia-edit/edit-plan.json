@@ -1,0 +1,133 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "wuxia-edit-20260809",
+  "requested_at": "2026-08-09T16:30:00+08:00",
+  "request": {
+    "user_text": "继续 v0.3.0 开发, 完成武侠地图真实编辑案例",
+    "agent_inferences": [
+      "Keep edits remain on land cells and preserve the coastline.",
+      "Taiga painting uses the native biome editor land-cell filter.",
+      "English and Chinese SVG variants share the same edited map geometry."
+    ]
+  },
+  "source": {
+    "map": "source.map",
+    "svg": "before.en-US.svg",
+    "generation_record": "generation-record.json",
+    "svg_policy": "reject_if_missing"
+  },
+  "mode": "original",
+  "operations": [
+    {
+      "id": "wuxia-height-001",
+      "family": "terrain",
+      "action": "adjust_height",
+      "target": {
+        "selector": "cell_ids",
+        "subtype": "terrain_region",
+        "value": [
+          4127,
+          4128,
+          4214,
+          4215,
+          4216,
+          4301,
+          4302
+        ],
+        "min_cells": 7,
+        "max_cells": 7
+      },
+      "parameters": {
+        "delta": 7,
+        "heightmap_mode": "keep",
+        "allow_erosion": false,
+        "coastline_policy": "preserve",
+        "derived_data_expectation": "preserve",
+        "expected_affected_domains": [
+          "height"
+        ]
+      },
+      "preserve": [
+        "coastline",
+        "outside_edit_mask",
+        "macro_outline",
+        "major_island_layout"
+      ],
+      "risk": "high"
+    },
+    {
+      "id": "wuxia-biome-001",
+      "family": "biome",
+      "action": "paint_biome",
+      "target": {
+        "selector": "cell_ids",
+        "subtype": "biome_region",
+        "value": [
+          1060,
+          1063,
+          1133,
+          1134,
+          1135,
+          1136,
+          1202,
+          1203,
+          1204
+        ],
+        "min_cells": 9,
+        "max_cells": 9
+      },
+      "parameters": {
+        "biome_id": 9,
+        "biome_name": "Taiga",
+        "relief_icons": "regenerate",
+        "derived_data_expectation": "edited",
+        "expected_affected_domains": [
+          "biome",
+          "relief_icons"
+        ]
+      },
+      "preserve": [
+        "coastline"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "wuxia-place-001",
+      "family": "place",
+      "action": "rename_place",
+      "target": {
+        "selector": "burg_id",
+        "subtype": "place",
+        "value": 14,
+        "expected_matches": 1
+      },
+      "parameters": {
+        "name": "Huashan Sect",
+        "derived_data_expectation": "edited",
+        "expected_affected_domains": [
+          "place",
+          "labels"
+        ]
+      },
+      "preserve": [],
+      "risk": "medium"
+    }
+  ],
+  "confirmation": {
+    "required": true,
+    "status": "approved",
+    "user_acknowledged_at": "2026-08-09T16:32:00+08:00",
+    "user_confirmation_text": "继续",
+    "plan_hash": "sha256:4692ad602cc8eb26e9a4f3ed1b66984b637f635ca2811d7ef29fbbae81738434"
+  },
+  "outputs": {
+    "staging_directory": "session/staging",
+    "final_directory": "session/final",
+    "review_directory": "session/review",
+    "failed_directory": "session/failed",
+    "map": "wuxia-edit.map",
+    "png": "wuxia-edit.png",
+    "svg_en": "wuxia-edit.en-US.svg",
+    "svg_zh": "wuxia-edit.zh-CN.svg"
+  }
+}
