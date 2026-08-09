@@ -57,6 +57,6 @@ For a confirmation rejection or cancellation, do not create output artifact path
 
 ## Risk boundary
 
-Risk is part of the v0.3.0 schema but not an executable stable path for Azgaar v1.124. The parser reports `blocked_by_upstream_restore_conflict`. The snapshot comparator still retains the negative integrity checks so an experimental result with duplicate burg cells or broken `burg.cell -> pack.cells.burg[cell]` references is recorded as `failed`.
+Risk remains in the v0.3.0 schema for forward-compatible parsing, but it is not an executable stable path for Azgaar v1.124 and is not a v0.3.0 release condition. The parser reports `blocked_by_upstream_restore_conflict`. The snapshot comparator still retains the negative integrity checks so an experimental result with duplicate burg cells or broken `burg.cell -> pack.cells.burg[cell]` references is recorded as `failed`; stable Risk execution is a v0.4.0 condition.
 
 Do not modify or distribute Azgaar source to bypass this gate. Re-enable Risk only after an official fix enters a lockable Release and passes the documented real-page regression set.

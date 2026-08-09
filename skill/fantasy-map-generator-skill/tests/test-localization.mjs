@@ -7,6 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {promisify} from "node:util";
 import {localizeSvg} from "../scripts/localize-svg-labels.mjs";
+import {summarizeSvgGeometry} from "../scripts/extract-heightmap-snapshot.mjs";
 
 const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,6 +28,18 @@ assert.match(localized, /id="burgLabel1"[^>]*font-family="Noto Sans SC, Microsof
 assert.doesNotMatch(localized, /Old State|Old Town/);
 assert.match(localized, /text-shadow:none;/);
 assert.throws(() => localizeSvg(fixtureSvg, {...map, state_labels: {stateLabel2: "不存在"}}), /native label id not found/);
+
+const multilineSvg = `<svg width="100" height="80"><g id="labels"><text id="stateLabel1"><tspan x="12" dy="0">Old</tspan><tspan x="12" dy="1em">State</tspan></text></g></svg>`;
+const multilineLocalized = localizeSvg(multilineSvg, {...map, state_labels: {stateLabel1: "新州"}, burg_labels: {}});
+assert.match(multilineLocalized, /<tspan x="12" dy="0">新州<\/tspan><tspan x="12" dy="1em"><\/tspan>/);
+assert.equal(
+  summarizeSvgGeometry(multilineSvg, "multiline source").geometry_hash,
+  summarizeSvgGeometry(multilineLocalized, "multiline localized").geometry_hash
+);
+assert.throws(
+  () => localizeSvg(multilineSvg, {...map, state_labels: {stateLabel1: "新\n州\n府"}, burg_labels: {}}),
+  /only 2 tspan elements/
+);
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "fantasy-map-localization-"));
 const input = path.join(temp, "input.svg");

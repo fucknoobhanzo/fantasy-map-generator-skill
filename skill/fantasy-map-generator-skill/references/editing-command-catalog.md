@@ -26,7 +26,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 
 - 宿主智能体负责操作同一个 Azgaar 页面；
 - Skill 提供稳定的 UI-assisted 操作契约和验证步骤；
-- 高度图编辑必须显式选择 `Keep`、`Erase` 或 `Risk`，不能把三种模式的副作用混为一谈；
+- 高度图稳定编辑必须显式选择 `Keep` 或 `Erase`，不能把两种模式的副作用混为一谈；`Risk` 只保留 v0.4.0 预留的解析和失败检测契约；
 - 正式脚本不得猜测或直接调用未验证的闭包函数；
 - 后续若要支持页面 JS 命令，必须另做运行时注入实验并记录版本边界。
 
@@ -96,7 +96,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 - 上游状态：缺陷已提交为 [Azgaar Issue #1565](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565)，最小复现地图和哈希见[附件评论](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565#issuecomment-5217509231)。截至 2026-08-07，Issue 仍为 Open。
 - `master` 复核：截至 2026-08-07，GitHub `master` commit `918c65227dd409b7f7687c969b4c15adccf3e609` 的实现已迁移到 `src/controllers/heightmap-editor.ts`，但 `findBurgCell()` 只选择最近陆地 cell，随后仍直接执行 `pack.cells.burg[b.cell] = b.i`，没有占用检查；不能把未发布的 `master` 视为已修复。
 - 当前支持边界：只把 Risk 记录为可进入、可执行、可检测失败并可回滚的实验路径；不把它声明为稳定编辑能力。本项目不采用本地 Azgaar 源码补丁，等待上游维护者处理；不再通过更换普通地图或 cell 盲试。
-- 状态：`failed_case_recorded` / `reported_upstream` / `waiting_for_maintainer` / `local_patch_not_selected`。v0.3.0 当前发布门槛仍未满足。
+- 状态：`failed_case_recorded` / `reported_upstream` / `waiting_for_maintainer` / `local_patch_not_selected`。Risk 不属于 v0.3.0 发布条件，稳定能力转入 v0.4.0。
 
 ### 5. 地点改名
 
@@ -191,4 +191,4 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 | 非首都地点移动 | `data-id` + `burgRelocate` | 已通过 | 已通过 | M1 事实记录；不纳入 v0.3.0 首版验收 |
 | 原生标签与 `addedLabels` | `tspan/textPath` UI 入口已确认 | `.map` 重载与 SVG/PNG 通过 | 已通过 | 可进入 M2；必须与导出后 `customLabels` 分开建模 |
 
-模块边界评审见 [editing-module-boundary-review.md](editing-module-boundary-review.md)。Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证职责可以独立进入 M2；Risk 恢复冲突得到官方修复并通过真实页面复验或项目所有者重新确认范围前，不创建包含 Risk 稳定执行能力的实现，不修改正式 `SKILL.md` 的 Risk 能力声明，也不宣称 v0.3.0 已达到发布条件。
+模块边界评审见 [editing-module-boundary-review.md](editing-module-boundary-review.md)。Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证职责可以独立进入 M2；Risk 恢复冲突得到官方修复并通过真实页面复验前，不创建包含 Risk 稳定执行能力的实现，不修改正式 `SKILL.md` 的 Risk 能力声明。Risk 属于 v0.4.0 发布条件，不影响 v0.3.0 其他模块的发布。

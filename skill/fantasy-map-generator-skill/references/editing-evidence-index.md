@@ -1,6 +1,6 @@
 # Azgaar v1.124 编辑实验数据索引
 
-> 状态：M1 证据归档完成；M3 日本 Keep 的 `adjust_height`、Align/flatten 和 Smooth 真实案例通过；Erase 为 `pass_with_limitations`，尚未达到可晋级 `final` 的正式闭环；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`
+> 状态：M1 证据归档完成；M3 日本 Keep 的 `adjust_height`、Align/flatten、Smooth、Erase 和原创武侠案例正式闭环通过；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`，稳定能力转入 v0.4.0
 >
 > Release：`v1.124` / commit `15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e`
 >
@@ -12,6 +12,7 @@
 
 - [结果摘要](#结果摘要)
 - [M3 日本 Keep 验收案例](#m3-日本-keep-验收案例)
+- [原创武侠编辑案例](#原创武侠编辑案例)
 - [Biome / Relief Icons 工件](#biome--relief-icons-工件)
 - [Align / Smooth 工件](#align--smooth-工件)
 - [Place / label 工件](#place--label-工件)
@@ -27,7 +28,7 @@
 | Keep `adjust_height` | pass | land filter、掩膜外高度和海岸线后验检查通过；经济字段需 side-effect 记录 |
 | Keep `flatten` / Align | pass | 日本 Kanto 8-cell 案例的 `.map`、PNG、双语 SVG、目标高度和不变量均通过 |
 | Keep local Smooth | pass | 日本 Hokkaido 8-cell 案例粗糙度下降，`.map`、PNG、双语 SVG 和不变量均通过；不承诺逐 cell 重放一致 |
-| Erase | pass_with_limitations | 同 Release 重建、重载、导出和数据回滚通过；实验缺少 finalize 前 `allowErosion` 快照，源工件视觉回滚仅 partial，因此不得晋级 `final` |
+| Erase | pass | `erase-visual-001` 完成同 Release 重建、重载、四件套导出、数据/视觉回滚和双语几何检查；早期 `pass_with_limitations` 仅保留为历史记录 |
 | Risk | reported_upstream / waiting_for_maintainer | 6 轮案例（含跨海岸、内陆、不跨阈值和低密度聚落基线）均出现 burg 双向引用冲突；Issue #1565 已附复现，稳定编辑未通过 |
 | Biome / Relief Icons | pass | 17 个陆地 cell 改为温带落叶林，水域拒绝，保存/重载和 SVG/PNG 通过 |
 | Place / label boundaries | pass | Burg 语义改名、State label 派生行为、`addedLabels` 持久化和 `customLabels` 边界已验证 |
@@ -46,6 +47,21 @@
 `comparison.json` 共记录 34 项通过的不变量检查，failures/unresolved 均为 0；批准 target、实际 delta、changed-cell 计数、land count、coastline signature、macro outline、major island layout、掩膜外高度和 burg 双向引用均通过。英文和中文 SVG 共享同一地图与坐标，几何 hash 一致，两个碰撞报告均为 `pass` 且 0 冲突。`edit-record.json` 携带 4 条真实页面证据，并把通过校验的 staging 目录原子提升为 `session/final`。
 
 证据边界：该结果只覆盖 `Keep + land filter + 单陆地 cell adjust_height`。不证明 Keep 的 `all`/`water` filter 安全，也不证明 Erase、Risk 或跨陆海阈值编辑安全。
+
+## 原创武侠编辑案例
+
+案例 ID：`wuxia-edit-20260809`；页面版本 `1.125.0`，Azgaar Release `v1.124`，seed `973138312`。该案例在同一页面上下文完成高度、biome/Relief Icons 和地点语义编辑，保存、重载并导出 `.map`、PNG、英文 SVG 和中文 SVG。
+
+| 逻辑工件名 | bytes | SHA-256 |
+| --- | ---: | --- |
+| `wuxia-edit-20260809/edit-record.json` | 12839 | `0FDC7F5B7B6A5F20512EC175F71C0DCC220728B8982FBBCF8464DBC5E769D007` |
+| `wuxia-edit-20260809/comparison.json` | 6741 | `8DA880C641A04A9B9C831A734F9EF13BDBA60049985A3A17902F54F9C36FC18` |
+| `wuxia-edit-20260809/final.map` | 4930559 | `CA250E9B301BE4767F4D68CCF1FB88B1FB94198396E7467F48FC79596612E19B` |
+| `wuxia-edit-20260809/final.png` | 927401 | `3613C10EBD7577407D52B1ED37A02B74EB248B7033624954858EF429C6258DDD` |
+| `wuxia-edit-20260809/final.en-US.svg` | 1629947 | `C5BAC22D8900AC51D8710E72B58132AC1C266FFF2B81B76379EC10E8F8BE92CE` |
+| `wuxia-edit-20260809/final.zh-CN.svg` | 1629967 | `8CA05DD9294DA687A5DB60A88E2756DE0177605585D19A9EAA0652B64EDA9B69` |
+
+实测摘要：7 个陆地 grid cell 各自高度 `+7`；9 个陆地 pack cell 改为内置 Taiga，Taiga 数量 `368 -> 377`；原生 Relief Icons 共记录 `8685` 个；Burg ID `14` 从 `Baghshad` 改名为 `Huashan Sect`。比较报告共 46 项检查，failures/unresolved 均为 0；中英文 SVG 几何 hash 相同。运行时地图和图像只保留在本地忽略目录，不作为仓库版本化案例。
 
 ## Biome / Relief Icons 工件
 
@@ -92,7 +108,18 @@ Align 案例使用 `Keep + Align`，anchor cell `5933`，radius `12`，8 个陆�
 | `erase-after-reloaded.png` | 640767 | `A28B2DAEBAD5AF5F69B6D645D333461C0E9B0F4594D37CE4643C9B80650EB2AA` |
 | `erase-verification-report.md` | 3166 | `60AE201BBD7E74209D840948739DA43DC078D104206866610F8A0D8D0DAB4B0A` |
 
-before/after 都是页面版本 `1.125.0`、seed `135111970`。回滚结论是 data-pass / visual-partial；before 工件自身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。由于 finalize 前没有捕获 `allowErosion.checked`，该实验不能形成 `pass` edit-record；比较器现在会把缺少该证据判为失败，并把视觉回滚 partial 单独标为 unresolved。外部大型地图和导出文件只通过本节的逻辑名称与哈希引用，不复制进仓库。
+上述工件是早期 `pass_with_limitations` 历史记录。外部大型地图和导出文件只通过本节的逻辑名称与哈希引用，不复制进仓库。
+
+`erase-visual-001` 是正式闭环工件，使用页面版本 `1.125.0`、seed `135111970`、cell `3566`（高度 `31 -> 32`）和 `allow_erosion=false`。比较报告包含 36 项检查，全部 `pass`，failures/unresolved 均为 0；正式 edit-record 绑定源 SVG 指纹、批准 plan hash、4 条页面证据和 `session/final` 输出路由。
+
+| 逻辑工件名 | bytes | SHA-256 |
+| --- | ---: | --- |
+| `erase-visual-rollback.map` | 7024723 | `46EB912D90D34547922C2BA0733262B53AF0C6FDB370EC14D7A30AC4D5622720` |
+| `erase-visual-rollback.png` | 625775 | `838DFAF1B6186D2DFCC22D91132B509998F07EFFE50595F24FC2E9AA621D0177` |
+| `erase-visual-rollback.en-US.svg` | 3628252 | `1AFB16A2F9DECD0E51610D56A3FBDE958D4D02659622C1E49A9D88FDF5E794F9` |
+| `erase-visual-rollback.zh-CN.svg` | 3630929 | `FD4111E4212372D870ECF40B6845C35727D4DD0E2134C8C07A52F6AEA1114126` |
+| `erase-visual-rollback-comparison-fixed.json` | 4525 | `CD4BFC3A1EAEF4CCBA6B142AF22840FE1955CA11D70CAFFEEA5A88BD9C42FE35` |
+| `erase-visual-rollback-edit-record.json` | 7613 | `5029D4D189BC726CB5A81CF4FE98B756AF9F5134D72C21D28D86D207B67D6206` |
 
 ## Risk 失败工件
 
@@ -136,7 +163,7 @@ before/after 都是页面版本 `1.125.0`、seed `135111970`。回滚结论是 d
 
 源码原因已经定位：`restoreRiskedData()` 先执行 `reGraph()` 并重建 `pack.cells.burg`，随后仅按每个 burg 的坐标选择最近陆地 cell，再直接写入 `pack.cells.burg[b.cell] = b.i`。该循环没有检查 cell 是否已被先前 burg 占用，也没有为冲突 burg 搜索次近可用 cell，所以后写入者会覆盖反向引用。`allowErosion: false` 还有独立河流风险：旧 `pack.rivers[*].cells` 没有随新 pack cell 索引重映射，`drawRivers()` 可在 `Rivers.addMeandering()` 中读取不存在的 cell point。
 
-当前页面证据状态固定为 `failed_case_recorded` / `blocked_by_upstream_restore_conflict`。不再通过更换 cell 或普通地图盲试，也不通过修改本地 Azgaar 源码绕过缺陷；Risk 不能进入稳定能力声明，也不能满足 v0.3.0 当前发布门槛。
+当前页面证据状态固定为 `failed_case_recorded` / `blocked_by_upstream_restore_conflict`。不再通过更换 cell 或普通地图盲试，也不通过修改本地 Azgaar 源码绕过缺陷；Risk 不能进入稳定能力声明，属于 v0.4.0 发布门槛，不阻止 v0.3.0 其他能力发布。
 
 ## 上游报告与当前决定
 
