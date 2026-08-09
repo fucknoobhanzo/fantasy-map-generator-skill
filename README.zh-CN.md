@@ -65,8 +65,11 @@ Skill 不要求绑定某个浏览器自动化产品。它提供的是智能体�
 - [`skill/fantasy-map-generator-skill/examples/`](skill/fantasy-map-generator-skill/examples/)：可复用的 brief、地图、SVG 变体和生成记录；
 - [`skill/fantasy-map-generator-skill/scripts/`](skill/fantasy-map-generator-skill/scripts/)：确定性的 Node.js 辅助脚本；
 - [`skill/fantasy-map-generator-skill/references/`](skill/fantasy-map-generator-skill/references/)：输入格式、现实国家参考政策、多语言标签、字体和验证说明；
-- [`docs/technical-design.md`](docs/technical-design.md)：v0.1.0 基线方案和版本导航；
-- [`docs/technical-design-v0.2.0.md`](docs/technical-design-v0.2.0.md)：实现范围和验收设计；
+- [`docs/technical-design.md`](docs/technical-design.md)：v0.1.0 历史基线和版本导航；
+- [`docs/technical-design-v0.2.0.md`](docs/technical-design-v0.2.0.md)：历史 v0.2.0 实施范围和验收设计；
+- [`docs/requirements-v0.3.0.md`](docs/requirements-v0.3.0.md)：当前 v0.3.0 需求基线；
+- [`docs/technical-design-v0.3.0.md`](docs/technical-design-v0.3.0.md)：当前 v0.3.0 编辑方案和发布边界；
+- [`docs/technical-design-v0.4.0-risk.md`](docs/technical-design-v0.4.0-risk.md)：后续 Risk 方案；
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)：分支、审查和发布规则；
 - [`README.md`](README.md)：英文项目简介。
 

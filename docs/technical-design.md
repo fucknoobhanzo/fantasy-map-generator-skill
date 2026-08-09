@@ -1,6 +1,6 @@
 # Fantasy Map Generator Skill 技术方案
 
-> 状态：已确认，待实施  
+> 状态：v0.1.0 历史基线，已完成
 > 日期：2026-08-01  
 > 项目：`fantasy-map-generator-skill`
 
@@ -8,8 +8,11 @@
 
 - 本文件：v0.1.0 基线方案与历史验证记录；
 - [v0.2.0 独立技术方案](technical-design-v0.2.0.md)：现实国家参考、YAML/JSON、标签碰撞处理和字体测量的实施方案。
+- [v0.3.0 需求基线](requirements-v0.3.0.md)：已有地图的受控编辑需求和发布范围；
+- [v0.3.0 技术方案](technical-design-v0.3.0.md)：Keep、Erase、生物群系/Relief Icons、地点/标签编辑和 Risk 边界；
+- [v0.4.0 Risk 方案](technical-design-v0.4.0-risk.md)：等待上游修复后的 Risk 稳定实现方案。
 
-v0.2.0 的新增功能以独立方案为准；本文件中的 v0.1.0 流程、测试结果和 Release 记录保持不变。
+v0.2.0 和 v0.3.0 的新增功能分别以独立方案为准；本文件中的 v0.1.0 流程、测试结果和 Release 记录保持不变。
 
 ## 1. 目标
 

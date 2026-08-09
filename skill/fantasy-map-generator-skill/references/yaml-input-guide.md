@@ -1,6 +1,6 @@
 # YAML 输入指南
 
-v0.2.0 使用成熟的 `js-yaml` 库读取 `map-brief`。JSON 继续兼容；两种格式进入同一个结构校验流程。
+YAML 支持在 v0.2.0 引入，v0.3.0 继续使用成熟的 `js-yaml` 库读取 `map-brief`。JSON 继续兼容；两种格式进入同一个结构校验流程。v0.3.0 的 `edit-plan` 也支持 JSON/YAML，但使用独立的 [edit-plan schema](edit-plan-schema.md)，不要与 `map-brief` 混用。
 
 ## 支持的文件名
 

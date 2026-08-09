@@ -1,15 +1,16 @@
 # Fantasy Map Generator Skill v0.3.0 技术方案
 
-> 状态：Draft；M1、M2 已完成，M3 Keep 的 `adjust_height`、Align/flatten、Smooth 日本真实案例和 Erase 正式闭环已通过；Risk 为 `reported_upstream / waiting_for_maintainer`
+> 状态：Implemented release baseline；M1、M2 已完成，M3 Keep 的 `adjust_height`、Align/flatten、Smooth 日本真实案例和 Erase 正式闭环已通过；Risk 为 `reported_upstream / waiting_for_maintainer`
 > 版本：`v0.3.0`  
 > 项目：`fantasy-map-generator-skill`  
 > 需求基线：[`requirements-v0.3.0.md`](requirements-v0.3.0.md)  
 > Azgaar 基线：Release `v1.124`，commit `15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e`
 > 页面应用版本：`1.125.0`（属于上述 Release checkout，不是另一个 Release 标签）
+> 公开案例：[`examples/japan-edit/`](../skill/fantasy-map-generator-skill/examples/japan-edit/)、[`examples/wuxia-edit/`](../skill/fantasy-map-generator-skill/examples/wuxia-edit/)
 
 ## 1. 文档定位
 
-本文件描述 v0.3.0 的高级地图编辑方案。v0.1.0 和 v0.2.0 的生成、现实国家参考、双语 SVG、字体测量和标签碰撞能力继续有效；v0.3.0 只增加“基于已有 `.map` 进行受控局部编辑”的能力。
+本文件描述已发布的 v0.3.0 高级地图编辑方案与验收边界。v0.1.0 和 v0.2.0 的生成、现实国家参考、双语 SVG、字体测量和标签碰撞能力继续有效；v0.3.0 增加“基于已有 `.map` 进行受控局部编辑”的能力。
 
 本方案不假设 Azgaar 已暴露稳定编辑 API。所有页面编辑入口必须满足：
 

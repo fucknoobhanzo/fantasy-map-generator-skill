@@ -65,8 +65,11 @@ The Skill is not tied to Playwright, Chrome DevTools Protocol, Selenium, or anot
 - [`skill/fantasy-map-generator-skill/examples/`](skill/fantasy-map-generator-skill/examples/) — reusable briefs, maps, SVG variants, and generation records;
 - [`skill/fantasy-map-generator-skill/scripts/`](skill/fantasy-map-generator-skill/scripts/) — deterministic Node.js helper scripts;
 - [`skill/fantasy-map-generator-skill/references/`](skill/fantasy-map-generator-skill/references/) — input schemas, country-reference policy, localization, font, and validation guidance;
-- [`docs/technical-design.md`](docs/technical-design.md) — v0.1.0 baseline design and version navigation;
-- [`docs/technical-design-v0.2.0.md`](docs/technical-design-v0.2.0.md) — implementation scope and acceptance design;
+- [`docs/technical-design.md`](docs/technical-design.md) — v0.1.0 historical baseline and version navigation;
+- [`docs/technical-design-v0.2.0.md`](docs/technical-design-v0.2.0.md) — historical v0.2.0 implementation scope and acceptance design;
+- [`docs/requirements-v0.3.0.md`](docs/requirements-v0.3.0.md) — current v0.3.0 product requirements;
+- [`docs/technical-design-v0.3.0.md`](docs/technical-design-v0.3.0.md) — current v0.3.0 editing design and release boundary;
+- [`docs/technical-design-v0.4.0-risk.md`](docs/technical-design-v0.4.0-risk.md) — planned Risk follow-up;
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — branch, review, and release rules;
 - [`README.zh-CN.md`](README.zh-CN.md) — Chinese project overview.
 

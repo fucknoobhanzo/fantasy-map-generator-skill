@@ -7,4 +7,4 @@ under `#viewbox`. Native labels are under `#labels`, including `#states` and
 
 Custom labels belong in a separate `#customLabels` group. Preserve native groups and
 use root SVG user coordinates. Percentage coordinates may be converted with the
-root width and height. Collision detection is deferred to v0.2.0.
+root width and height. Collision detection was introduced in v0.2.0 and remains available in v0.3.0; this baseline describes the v1.124 SVG structure used by both versions.

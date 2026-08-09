@@ -25,7 +25,7 @@ The final command exits nonzero for an unapproved plan, a hash mismatch, or a Ri
 
 For low-risk operations that do not require user confirmation, set `confirmation.required: false`, leave `user_acknowledged_at` and `user_confirmation_text` null, and still bind the computed hash before execution. Terrain and all `risk: high` operations always require explicit approval, an acknowledgement time, and the recorded confirmation text.
 
-For `mode: country-reference`, also set `source.generation_record` to the v0.2.0 generation record containing source, risk, acknowledgement, and non-GIS evidence. Its content hash is part of the fingerprint.
+For `mode: country-reference`, also set `source.generation_record` to the v0.2.0 generation-record format containing source, risk, acknowledgement, and non-GIS evidence; this evidence remains required when the contract is used in v0.3.0. Its content hash is part of the fingerprint.
 
 ## Required shape
 

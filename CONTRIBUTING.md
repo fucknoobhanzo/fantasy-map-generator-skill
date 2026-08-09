@@ -62,13 +62,15 @@ This repository uses Semantic Versioning tags:
 v<MAJOR>.<MINOR>.<PATCH>
 ```
 
-Examples: `v0.1.0`, `v0.2.0`, and `v0.2.1`.
+Examples: `v0.1.0`, `v0.2.0`, `v0.2.1`, and `v0.3.0`.
 
 - `MAJOR`: incompatible changes to the Skill contract or package layout.
 - `MINOR`: new compatible capability or command family.
 - `PATCH`: bug fix, documentation correction, or compatibility maintenance.
 
-Tags are annotated and immutable. Do not move an existing release tag. Create
+Tags are annotated and immutable for the normal release workflow. Do not move
+an existing release tag. The v0.3.0 public-example assembly was a documented
+one-time exception; future releases must follow the immutable-tag rule. Create
 a tag only from the reviewed commit on `main`:
 
 ```powershell
@@ -108,7 +110,7 @@ the baseline on `main`.
 - 新功能、修复和文档修改使用短期分支，并通过 Pull Request 合并到 `main`。
 - 不维护长期 `develop` 分支。
 - 分支前缀使用 `feat/`、`fix/`、`docs/`、`chore/`。
-- 正式版本使用不可移动的 SemVer Tag，例如 `v0.1.0`。
+- 正式版本使用不可移动的 SemVer Tag，例如 `v0.1.0`、`v0.2.0` 和 `v0.3.0`；v0.3.0 的公开案例整理是一次已记录的历史例外，后续版本继续遵守不可移动规则。
 - 每个 Release 必须记录 Skill 版本、对应的 Azgaar Release、commit、验证日期、已验证命令、案例和已知限制。
 - Azgaar 源码 checkout 位于仓库外部，不应提交到本仓库。
 

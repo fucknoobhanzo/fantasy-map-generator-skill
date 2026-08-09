@@ -23,8 +23,9 @@ Azgaar page workflow.
 ```
 
 Allowed `mode` values are `original` and `country-reference`. The country-reference
-mode is a guarded v0.2.0 input contract; read [country-reference-policy.md](country-reference-policy.md)
-before using it.
+mode is a guarded input contract introduced in v0.2.0 and still active in v0.3.0; read
+[country-reference-policy.md](country-reference-policy.md) before using it. The v0.3.0
+`edit-plan` contract is separate and applies only when revising an existing `.map`.
 
 ## Country-reference extension
 
