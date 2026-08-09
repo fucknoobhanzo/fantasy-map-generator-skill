@@ -26,7 +26,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 
 - 宿主智能体负责操作同一个 Azgaar 页面；
 - Skill 提供稳定的 UI-assisted 操作契约和验证步骤；
-- 高度图编辑必须显式选择 `Keep`、`Erase` 或 `Risk`，不能把三种模式的副作用混为一谈；
+- 高度图稳定编辑必须显式选择 `Keep` 或 `Erase`，不能把两种模式的副作用混为一谈；`Risk` 只保留 v0.4.0 预留的解析和失败检测契约；
 - 正式脚本不得猜测或直接调用未验证的闭包函数；
 - 后续若要支持页面 JS 命令，必须另做运行时注入实验并记录版本边界。
 
@@ -80,6 +80,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 - 页面证据：同一 Release 的 before/after 实验已完成。两份 `.map` 都是页面版本 `1.125.0`、seed `135111970`，并使用同一 map ID。`regenerateErasedData()` 清理并重新生成大量派生模块；after 文件可重新加载，页面显示 563 个 burg labels 和 373 条 river paths，无控制台错误，并成功导出有效 SVG/PNG。
 - 回滚：重新加载同 Release 的 before 工件后，数据数组和 370 条 river paths 恢复，结论为 `data-pass / visual-partial`。before 工件本身的 `burgLabels` 组为空，因此不能用它证明完整视觉回滚。
 - `allowErosion` 边界：该控制值不写入 `.map`，且实验未在 finalize 前记录历史值；不得从重载后的 checkbox 或一格高度差推断当时设置。
+- 正式快照契约：after 必须写入 `execution_evidence[operation_id]`，包含实际 filter、finalize 前捕获的 `allow_erosion`、finalize/reload、四件套导出和 data/visual rollback 状态；缺少历史值或失败的结构检查不得进入 `final`。
 - 状态：`pass_with_limitations`（同 Release 重建、保存、重载、SVG/PNG 导出和数据回滚通过；完整视觉回滚与 `allowErosion` 历史值仍需后续工件验证）。
 
 ### 4. 高度图 `Risk` 模式
@@ -95,7 +96,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 - 上游状态：缺陷已提交为 [Azgaar Issue #1565](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565)，最小复现地图和哈希见[附件评论](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565#issuecomment-5217509231)。截至 2026-08-07，Issue 仍为 Open。
 - `master` 复核：截至 2026-08-07，GitHub `master` commit `918c65227dd409b7f7687c969b4c15adccf3e609` 的实现已迁移到 `src/controllers/heightmap-editor.ts`，但 `findBurgCell()` 只选择最近陆地 cell，随后仍直接执行 `pack.cells.burg[b.cell] = b.i`，没有占用检查；不能把未发布的 `master` 视为已修复。
 - 当前支持边界：只把 Risk 记录为可进入、可执行、可检测失败并可回滚的实验路径；不把它声明为稳定编辑能力。本项目不采用本地 Azgaar 源码补丁，等待上游维护者处理；不再通过更换普通地图或 cell 盲试。
-- 状态：`failed_case_recorded` / `reported_upstream` / `waiting_for_maintainer` / `local_patch_not_selected`。v0.3.0 当前发布门槛仍未满足。
+- 状态：`failed_case_recorded` / `reported_upstream` / `waiting_for_maintainer` / `local_patch_not_selected`。Risk 不属于 v0.3.0 发布条件，稳定能力转入 v0.4.0。
 
 ### 5. 地点改名
 
@@ -182,7 +183,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 | 编辑族 | 页面入口 | 保存/重载 | 失败隔离 | 当前判断 |
 | --- | --- | --- | --- | --- |
 | 高度图 `Keep` | 可重复 UI 流程 | 已通过 | 失败加载已通过 | 可进入 M2 数据契约；经济副作用需显式记录 |
-| Heightmap Align/flatten、Smooth | 可重复 UI 流程 | storage 重载与 SVG/PNG 通过；物理 `.map` 未捕获 | Undo/Redo 通过 | 可进入 M2 数据契约；Smooth 使用效果验收，不承诺逐 cell 重放一致 |
+| Heightmap Align/flatten、Smooth | 可重复 UI 流程 | 日本 8-cell 案例的物理 `.map`、PNG、双语 SVG 和比较报告均通过 | Undo/Redo 通过 | 可进入 M2 数据契约；Smooth 使用效果验收，不承诺逐 cell 重放一致 |
 | 高度图 `Erase` | 同 Release UI 重建流程通过 | `.map` 重载与 SVG/PNG 通过 | data-pass / visual-partial | 可进入 M2 数据契约；完整视觉回滚和 `allowErosion` 记录仍是限制 |
 | 高度图 `Risk` | 入口和 finalize 可重复；同一基线 4 轮、独立基线 2 轮均出现 burg 引用冲突 | `.map` 可保存不代表完整性通过；`allowErosion: false` 还可触发旧 river cell 索引错误 | 结构失败检测和源地图重载回滚通过 | `reported_upstream / waiting_for_maintainer`；不采用本地源码补丁 |
 | 生物群系/Relief Icons | Manual/Apply/Regenerate 可重复 | `.map` 重载与 SVG/PNG 通过 | 水域拒绝通过 | 可进入 M2 数据契约；随机图标坐标作为允许差异 |
@@ -190,4 +191,4 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 | 非首都地点移动 | `data-id` + `burgRelocate` | 已通过 | 已通过 | M1 事实记录；不纳入 v0.3.0 首版验收 |
 | 原生标签与 `addedLabels` | `tspan/textPath` UI 入口已确认 | `.map` 重载与 SVG/PNG 通过 | 已通过 | 可进入 M2；必须与导出后 `customLabels` 分开建模 |
 
-模块边界评审见 [editing-module-boundary-review.md](editing-module-boundary-review.md)。Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证职责可以独立进入 M2；Risk 恢复冲突得到官方修复并通过真实页面复验或项目所有者重新确认范围前，不创建包含 Risk 稳定执行能力的实现，不修改正式 `SKILL.md` 的 Risk 能力声明，也不宣称 v0.3.0 已达到发布条件。
+模块边界评审见 [editing-module-boundary-review.md](editing-module-boundary-review.md)。Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证职责可以独立进入 M2；Risk 恢复冲突得到官方修复并通过真实页面复验前，不创建包含 Risk 稳定执行能力的实现，不修改正式 `SKILL.md` 的 Risk 能力声明。Risk 属于 v0.4.0 发布条件，不影响 v0.3.0 其他模块的发布。

@@ -9,7 +9,7 @@ function operation(overrides = {}) {
     action: "adjust_height",
     target: {selector: "cell_ids", subtype: "terrain_region", value: [1], min_cells: 1, max_cells: 1},
     preserve: ["coastline", "outside_edit_mask"],
-    parameters: {delta: 5, heightmap_mode: "keep", derived_data_expectation: "preserve", expected_affected_domains: ["height"]},
+    parameters: {delta: 5, heightmap_mode: "keep", allow_erosion: false, derived_data_expectation: "preserve", expected_affected_domains: ["height"]},
     ...overrides
   };
 }
@@ -117,13 +117,44 @@ function snapshots() {
 
 {
   const {before, after} = snapshots();
-  const erase = operation({parameters: {delta: 5, heightmap_mode: "erase", derived_data_expectation: "regenerate", expected_affected_domains: ["height", "biome", "burgs"]}, preserve: []});
+  const erase = operation({parameters: {delta: 5, heightmap_mode: "erase", allow_erosion: false, derived_data_expectation: "regenerate", expected_affected_domains: ["height", "biome", "burgs"]}, preserve: []});
   after.regeneration_reports = {"terrain-001": {status: "pass", changed_domains: ["height", "biome", "burgs"]}};
   after.reference_integrity = {status: "pass"};
+  after.svg.groups = ["labels", "states", "burgLabels"];
+  after.execution_evidence = {"terrain-001": {
+    filter: "only land cells",
+    allow_erosion: false,
+    allow_erosion_captured_before_finalize: true,
+    finalize: {status: "pass"},
+    reload: {status: "pass"},
+    exports: {status: "pass", artifacts: {map: "pass", png: "pass", svg_en: "pass", svg_zh: "pass"}},
+    rollback: {data_status: "pass", visual_status: "pass"}
+  }};
   after.targets["terrain-001"] = {matched_ids: [1], height_hash: "height-after", changed_cells: 1, cells: [{id: 1, land: true, height: 35}]};
   assert.equal(compareMapSnapshots(before, after, {plan_id: "erase", operations: [erase]}).status, "pass");
   after.reference_integrity.status = "failed";
   assert.equal(compareMapSnapshots(before, after, {plan_id: "erase-fail", operations: [erase]}).status, "failed");
+}
+
+{
+  const {before, after} = snapshots();
+  const erase = operation({parameters: {delta: 5, heightmap_mode: "erase", allow_erosion: false, derived_data_expectation: "regenerate", expected_affected_domains: ["height"]}, preserve: []});
+  after.regeneration_reports = {"terrain-001": {status: "pass", changed_domains: ["height"]}};
+  after.reference_integrity = {status: "pass"};
+  after.execution_evidence = {"terrain-001": {
+    filter: "only land cells",
+    allow_erosion: false,
+    allow_erosion_captured_before_finalize: false,
+    finalize: {status: "pass"},
+    reload: {status: "pass"},
+    exports: {status: "pass", artifacts: {map: "pass", png: "pass", svg_en: "pass", svg_zh: "pass"}},
+    rollback: {data_status: "pass", visual_status: "partial"}
+  }};
+  after.targets["terrain-001"] = {matched_ids: [1], height_hash: "height-after", changed_cells: 1, cells: [{id: 1, land: true, height: 35}]};
+  const comparison = compareMapSnapshots(before, after, {plan_id: "erase-limited", operations: [erase]});
+  assert.equal(comparison.status, "failed");
+  assert.ok(comparison.failures.some(check => check.name.endsWith("allow_erosion_evidence")));
+  assert.ok(comparison.unresolved.some(check => check.name.endsWith("rollback_visual")));
 }
 
 {

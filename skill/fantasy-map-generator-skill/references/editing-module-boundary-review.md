@@ -26,7 +26,7 @@ v0.3.0 采用五个职责模块：
 
 模块按 Azgaar 的真实编辑器入口、共享数据、派生副作用和失败事务边界划分，不按每个自然语言动作机械拆成独立脚本。浏览器页面执行继续使用 UI-assisted 契约，不新增绑定 Playwright、CDP 或 Selenium 的控制器。
 
-Risk 属于高度图模块，但必须与 Keep、Erase 使用独立策略。Risk 已报告到上游 [Issue #1565](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565)，当前等待维护者处理且不采用本地源码补丁。这个阻塞不妨碍其他模块进入 M2，但仍阻止 Risk 稳定执行和 v0.3.0 Release。
+Risk 属于高度图模块，但必须与 Keep、Erase 使用独立策略。Risk 已报告到上游 [Issue #1565](https://github.com/Azgaar/Fantasy-Map-Generator/issues/1565)，当前等待维护者处理且不采用本地源码补丁。这个阻塞不妨碍其他模块进入 M2；Risk 稳定执行和发布门槛转入 v0.4.0，不阻止 v0.3.0 其他模块发布。
 
 ## 评审依据
 
@@ -34,7 +34,7 @@ Risk 属于高度图模块，但必须与 Keep、Erase 使用独立策略。Risk
 
 | 领域 | Release v1.124 主要源码 | 未发布 master 对应模块 | 边界结论 |
 | --- | --- | --- | --- |
-| 高度图 | `public/modules/ui/heightmap-editor.js` | `src/controllers/heightmap-editor.ts` | Keep、Erase、Risk 共用 UI 生命周期，但 finalize 和派生数据策略必须分开 |
+| 高度图 | `public/modules/ui/heightmap-editor.js` | `src/controllers/heightmap-editor.ts` | Keep、Erase、Risk 共用 UI 生命周期，但 finalize 和派生数据策略必须分开；v0.3.0 稳定执行仅覆盖 Keep/Erase |
 | 生物群系 | `public/modules/ui/biomes-editor.js` | `src/controllers/biomes-editor.ts` | `pack.cells.biome` 的语义修改是独立领域 |
 | Relief Icons | `src/renderers/draw-relief-icons.ts` | 同模块 | 是 biome 修改后的渲染步骤，不属于 Heightmap 或 OceanLayers |
 | 地点 | `public/modules/ui/burg-editor.js` | `src/controllers/burg-editor.ts` | Burg 语义数据使用稳定 ID，和纯视觉标签不同 |
@@ -79,7 +79,7 @@ Risk 属于高度图模块，但必须与 Keep、Erase 使用独立策略。Risk
 | Erase | 可进入 M2 | 记录派生数据重建和实体差异；不把旧 ID/名称/数量当作不变量 |
 | Risk | 等待上游 | 检查 burg cell 唯一性和双向引用；冲突立即 failed 并回滚；不进入稳定执行 |
 
-三种模式共享 UI 入口不代表共享验收。不得用 Keep 的 preserve 规则验证 Erase，也不得用文件可保存替代 Risk 的结构完整性检查。
+三种模式共享 UI 入口不代表共享验收。v0.3.0 稳定验收只覆盖 Keep 和 Erase；不得用 Keep 的 preserve 规则验证 Erase，也不得用文件可保存替代 Risk 的结构完整性检查。Risk 的稳定验收属于 v0.4.0。
 
 ### 3. 生物群系与 Relief Icons
 

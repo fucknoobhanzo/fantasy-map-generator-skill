@@ -1,0 +1,346 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "japan-kanto-align-001",
+  "requested_at": "2026-08-09T12:00:00+08:00",
+  "completed_at": "2026-08-09T05:00:54.123Z",
+  "status": "pass",
+  "request": {
+    "user_text": "继续 v0.3.0 开发，完成日本参考地图的 Keep + Align 真实编辑案例",
+    "agent_inferences": [
+      "Use the verified Kanto-region anchor cell 5933 and its eight-cell Keep target resolved from the page run.",
+      "Use Azgaar's Align brush with anchor height 45 and radius 12; preserve the coastline and data outside the edit mask."
+    ],
+    "page_evidence": [
+      "Azgaar Release v1.124 (application 1.125.0) loaded the approved Japan reference source map in the same page context.",
+      "Heightmap editor Keep mode used Azgaar's Align brush with anchor cell 5933, anchor height 45, radius 12, and the only-land-cells filter; the resolved target contains eight neighboring grid cells.",
+      "The resulting map changed exactly the eight resolved targets from height 50 to 45 and did not cross the land threshold.",
+      "The edited .map, PNG, and same-geometry English and Chinese SVG outputs were isolated for validation; after snapshot comparison returned pass with no failures or unresolved items."
+    ]
+  },
+  "source": {
+    "map": "../japan-reference/output.map",
+    "svg": "../japan-reference/source.svg",
+    "svg_resolution": "provided",
+    "source_map_hash": "sha256:215663c083a7f5e04a3e9ffdce97a67dca53243aabfa40593bf1f21669affeca",
+    "source_svg_hash": "sha256:eaae7ca4ac6008790100f6c8480bc4b134eade506bd0283c01d44630079975ba",
+    "generation_record_hash": "sha256:7c4c3e8d0f8089732d5cbe64acb4eca8160223946fbe1d51290e051f05274a14",
+    "seed": "145120756",
+    "map_id_before": 1785655349885
+  },
+  "confirmation": {
+    "required": true,
+    "status": "approved",
+    "user_acknowledged_at": "2026-08-09T12:00:30+08:00",
+    "user_confirmation_text": "按你计划进行",
+    "plan_hash": "sha256:9c33827fd07173cd7cdc3a772c4ea7187865c14fbba1a901f9b1f51397780f66",
+    "computed_plan_hash": "sha256:9c33827fd07173cd7cdc3a772c4ea7187865c14fbba1a901f9b1f51397780f66",
+    "hash_matches": true
+  },
+  "execution_readiness": {
+    "status": "ready",
+    "blockers": []
+  },
+  "resolved_targets": [
+    {
+      "operation_id": "japan-kanto-align-001",
+      "status": "resolved",
+      "selector": "cell_ids",
+      "subtype": "terrain_region",
+      "requested": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "matched_ids": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "confidence": "high",
+      "warnings": []
+    }
+  ],
+  "operations": [
+    {
+      "id": "japan-kanto-align-001",
+      "status": "pass",
+      "page_entry": "Heightmap editor / Keep / Align",
+      "heightmap_mode": "keep",
+      "brush": {
+        "action": "align",
+        "anchor_cell": 5933,
+        "anchor_height": 45,
+        "radius": 12,
+        "filter": "only land cells"
+      },
+      "matched_ids": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "before_heights": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "after_heights": [
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "changed_cells": 8,
+      "changed_cells_reported": 8,
+      "warnings": []
+    }
+  ],
+  "derived_data_policy": {
+    "japan-kanto-align-001": "preserve"
+  },
+  "before_snapshot": "align-before-snapshot.json",
+  "after_snapshot": "align-after-snapshot.json",
+  "map_id_after": 1786248614942,
+  "invariants": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "145120756"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1785655349885
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786248614942
+    },
+    {
+      "name": "japan-kanto-align-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ]
+    },
+    {
+      "name": "japan-kanto-align-001:approved_target",
+      "status": "pass",
+      "expected": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "before": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "after": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ]
+    },
+    {
+      "name": "japan-kanto-align-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:target_height",
+      "status": "pass",
+      "before": "sha256:9f0e0ba96316f9cc1667053c2c96fc518f434f831a3a660456d26f3febe31779",
+      "after": "sha256:f2ea6446a7fc89bb7b664ebd2ffc2b6e2934536df76a1078bc1d962afd2f3e72"
+    },
+    {
+      "name": "japan-kanto-align-001:target_effect",
+      "status": "pass",
+      "changed_cells": 8
+    },
+    {
+      "name": "japan-kanto-align-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:approved_height_result",
+      "status": "pass",
+      "mismatches": []
+    },
+    {
+      "name": "japan-kanto-align-001:changed_cell_count",
+      "status": "pass",
+      "reported": 8,
+      "measured": 8
+    },
+    {
+      "name": "japan-kanto-align-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "japan-kanto-align-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-kanto-align-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:3252d5c1d4be550243b7ff70b0b3971858df1f5677fac5379514a2f87e6fd2e7",
+        "zh-CN": "sha256:3252d5c1d4be550243b7ff70b0b3971858df1f5677fac5379514a2f87e6fd2e7"
+      }
+    }
+  ],
+  "outputs": {
+    "staging_directory": "session/align/staging",
+    "final_directory": "session/align/final",
+    "review_directory": "session/align/review",
+    "failed_directory": "session/align/failed",
+    "map": "session\\align\\final\\japan-kanto-align.map",
+    "png": "session\\align\\final\\japan-kanto-align.png",
+    "svg_en": "session\\align\\final\\japan-kanto-align.en-US.svg",
+    "svg_zh": "session\\align\\final\\japan-kanto-align.zh-CN.svg"
+  },
+  "warnings": [],
+  "failures": [],
+  "unresolved": []
+}

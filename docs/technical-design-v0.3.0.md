@@ -1,6 +1,6 @@
 # Fantasy Map Generator Skill v0.3.0 技术方案
 
-> 状态：Draft；M1、M2 已完成，M3 首个 Keep 真实案例已通过，Erase 仍待正式闭环，Risk 为 `reported_upstream / waiting_for_maintainer`
+> 状态：Draft；M1、M2 已完成，M3 Keep 的 `adjust_height`、Align/flatten、Smooth 日本真实案例和 Erase 正式闭环已通过；Risk 为 `reported_upstream / waiting_for_maintainer`
 > 版本：`v0.3.0`  
 > 项目：`fantasy-map-generator-skill`  
 > 需求基线：[`requirements-v0.3.0.md`](requirements-v0.3.0.md)  
@@ -20,13 +20,13 @@
 
 ## 2. 已确认范围
 
-v0.3.0 首版实现三个编辑族：
+v0.3.0 首版实现三个编辑族；Heightmap 的稳定模式为 `Keep` 和 `Erase`，`Risk` 仅保留 schema、失败检测和回滚契约，稳定执行转入 v0.4.0：
 
-1. 地形/高度图编辑：每次操作显式选择 `Keep`、`Erase` 或 `Risk`；
+1. 地形/高度图编辑：每次稳定操作显式选择 `Keep` 或 `Erase`；`Risk` 的计划格式和负向校验继续保留；
 2. 陆地生物群系编辑与原生 Relief Icons 重绘；
 3. 地点语义与标签视觉编辑。
 
-三种高度图模式属于 terrain 编辑族内部的派生数据策略，不作为顶层模块。`Keep` 只表示“以保留为目标”，实际是否保岸和保留派生数据必须由 filter 约束和 before/after 快照证明。
+高度图模式属于 terrain 编辑族内部的派生数据策略，不作为顶层模块。v0.3.0 稳定执行只覆盖 `Keep` 和 `Erase`；`Risk` 的策略、负向校验和回滚契约保留到 v0.4.0。`Keep` 只表示“以保留为目标”，实际是否保岸和保留派生数据必须由 filter 约束和 before/after 快照证明。
 
 首版不承诺：
 
@@ -121,9 +121,9 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 
 成功标准：能形成 `before-snapshot.json`，至少记录 mapId、seed、目标 selector 所需标识符、地形摘要、地点摘要和 SVG 结构摘要。
 
-### 5.2 实验 B：三种高度图模式
+### 5.2 实验 B：Keep/Erase 页面闭环与 Risk 失败记录
 
-目标：分别验证 `Keep`、`Erase` 和 `Risk` 的页面入口、派生数据策略、保存重载和失败回滚。三种模式不能共用同一套不变量假设。
+目标：记录 `Keep`、`Erase` 和 `Risk` 的页面入口、派生数据策略、保存重载和失败回滚。v0.3.0 只把 `Keep` 与 `Erase` 纳入稳定闭环；`Risk` 的实验和发布门槛转入 v0.4.0，三种模式不能共用同一套不变量假设。
 
 #### 5.2.1 `Keep`
 
@@ -143,7 +143,7 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 - 记录旧实体与新实体的数量、ID、名称、坐标和引用完整性；
 - 任何未完成的重建、悬空引用或导出失败都必须进入 `failed`，不能复用 `Keep` 的 preserve 结论。
 
-同 Release 实验已完成保存、重载和 SVG/PNG 导出，证明 `regenerateErasedData()` 会清理并重新生成大量派生模块。回滚为 data-pass / visual-partial：源 `.map` 的数据数组恢复，但该源工件本身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。`allowErosion` 未在 finalization 前记录，当前实验不能推断其历史值。
+同 Release 实验已完成保存、重载和 SVG/PNG 导出，证明 `regenerateErasedData()` 会清理并重新生成大量派生模块。早期实验因缺少 finalize 前的 `allowErosion.checked` 和完整视觉源工件，只保留为历史 `pass_with_limitations`。随后完成的 `erase-visual-001` 使用带有原生 burg labels 的同 Release 源地图，记录了 filter、finalize 前的 `allowErosion.checked`、重载、四件套导出和源地图回滚；修复本地化脚本后，36 项比较检查全部通过，并已生成正式 `pass` edit-record。大型运行时工件仍保留在本地受忽略目录，不进入仓库。
 
 #### 5.2.3 `Risk`
 
@@ -217,7 +217,7 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 | --- | --- |
 | 页面入口稳定、可保存和重载 | 进入正式实现 |
 | 只能通过可重复 UI 流程完成 | 写入 UI-assisted/manual fallback |
-| 入口不稳定或副作用不可控 | 阻塞对应能力和 v0.3.0 发布，并请求项目所有者重新确认范围 |
+| 入口不稳定或副作用不可控 | 阻塞对应能力和所属版本发布，并请求项目所有者重新确认范围 |
 | 编辑会破坏源文件或无法回滚 | 阻塞该编辑族发布 |
 
 ### 5.7 事务式输出和失败隔离
@@ -409,7 +409,7 @@ v0.3.0 首版动作：
 - `flatten`：映射为 Azgaar 的 `Align` brush，把 brush 覆盖区收敛到拖动起点 anchor cell 的高度；
 - `smooth`：把目标区域向相邻高度的局部平均值收敛，降低尖峰和突兀过渡。
 
-`flatten` 和 `smooth` 首版只允许 `Keep + land filter + allow_erosion: false + coastline_policy: preserve`，并且解析后的目标必须全部为陆地且调整后仍为陆地。`Erase/Risk` 组合不在 v0.3.0 的这两个动作范围内，除非另行完成组合实验并更新本方案。
+`flatten` 和 `smooth` 首版只允许 `Keep + land filter + allow_erosion: false + coastline_policy: preserve`，并且解析后的目标必须全部为陆地且调整后仍为陆地。`Erase` 组合不在 v0.3.0 的这两个动作范围内；`Risk` 组合转入 v0.4.0，除非届时另行完成组合实验并更新对应方案。
 
 限制：
 
@@ -418,8 +418,8 @@ v0.3.0 首版动作：
 - `smooth` 必须记录 radius、power、changed cells 和局部粗糙度变化；事件节流使其不具备跨运行逐 cell 确定性；
 - `Cells changed: 0` 记录为 no-op/review，不能当作成功编辑；
 - `Erase` 允许页面按真实 Azgaar 流程重建派生数据，不能承诺旧实体保持；
-- `Risk` 只有在 `coastline_policy: allow_bounded_change` 且用户批准后才允许跨阈值尝试；
-- 三种模式操作前后都必须记录目标 cell 的高度摘要和 hash；
+- `Risk` 只有在 v0.4.0 的 `coastline_policy: allow_bounded_change` 且用户批准后才允许跨阈值尝试；
+- `Keep`、`Erase` 操作前后都必须记录目标 cell 的高度摘要和 hash；Risk 的对应记录要求由 v0.4.0 方案定义；
 - 如果必须重算派生数据，按第 9 节模式专属策略执行。
 
 ### 8.2 地点/标签
@@ -484,7 +484,7 @@ v0.3.0 首版动作：
 | `update_label_style` / target=`added_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited | preserve |
 | `update_label_style` / target=`custom_label` | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | preserve | edited |
 
-M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6 轮失败已把问题从“待实验”收敛为 `blocked_by_upstream_restore_conflict`，不能以 `review/unresolved` 代替引用完整性通过。未经项目所有者重新确认，不得把 Risk 静默移出需求；在官方修复进入可锁定 Release 并通过真实页面验证或范围正式调整前，Risk 稳定实现和 v0.3.0 Release 均不得创建。本地源码补丁路线已明确不采用。模块边界评审允许 Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证模块独立进入 M2，不要求它们等待 Risk 上游修复。
+M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6 轮失败已把问题从“待实验”收敛为 `blocked_by_upstream_restore_conflict`，不能以 `review/unresolved` 代替引用完整性通过。经项目所有者确认，Risk 不再是 v0.3.0 的发布范围，保留到 v0.4.0 的官方修复复验；在此之前不得进入稳定实现或发布声明。本地源码补丁路线已明确不采用。模块边界评审允许 Keep、Erase、生物群系/Relief Icons、地点/标签和共享验证模块独立进入 M2，不要求它们等待 Risk 上游修复。
 
 生物群系专属矩阵：
 
@@ -513,6 +513,8 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6
 - 地点 ID、名称、坐标摘要；
 - SVG 原生分组和自定义标签分组摘要。
 
+Erase 的 after snapshot 还必须包含 `execution_evidence[operation_id]`：实际页面 filter、finalize 前捕获的 `allowErosion` 布尔值、finalize/reload 状态、`.map`/PNG/英文 SVG/中文 SVG 四件套导出状态，以及 data/visual rollback 状态。缺少这些字段不能标记为 `pass`。
+
 涉及 Relief Icons 时，快照还应包含 terrain 图层样式、图标族/数量摘要和“位置随机、不可作为精确不变量”的说明。
 
 ### 10.2 不变量
@@ -522,10 +524,10 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6
 - `Keep`：海岸线拓扑、主要岛屿数量、编辑掩膜外高度和非目标实体保持；
 - `paint_biome`：目标外 biome 保持，目标 cell 只出现批准的 biome ID；原生 Relief Icons 只按图标族和覆盖区域检查，精确坐标作为允许差异；
 - `regenerate_relief_icons`：biome 数据保持，terrain 图标层可重绘；水域和河流不生成 Relief Icons；
-- `Erase`：允许实体 ID、名称和数量变化，但必须有重建报告、引用完整性检查和变化记录；
+- `Erase`：允许实体 ID、名称和数量变化，但必须有重建报告、引用完整性检查、执行/重载/导出证据和变化记录；缺少 `allowErosion` 历史快照或出现结构引用错误时为 `failed`，仅视觉回滚 partial 时为 `review/unresolved`；
 - `Risk`：必须有海岸线变化报告、old→new 实体映射或删除记录；映射信息不足但引用仍完整时只能 `review/unresolved`；
 - 活动聚落必须各自占用唯一的 pack cell，且 `burg.cell -> pack.cells.burg[cell] -> burg.i` 往返一致；重复占用、反向引用覆盖或其他悬空引用一律 `failed` 并回滚，不能降级为 `unresolved`；
-- 原生 SVG 关键分组仍存在；
+- 原生 SVG 关键分组仍存在；Erase 允许页面重建显示分组，但 `labels`、`states`、`burgLabels` 等声明的 required groups 必须存在；
 - 英文和中文 SVG 使用相同的编辑后地图几何和标签坐标；
 - 输出文件存在、非空且通过现有结构校验。
 
@@ -674,7 +676,7 @@ skill/fantasy-map-generator-skill/
 - 统一管理 `staging/`、`final/`、`review/`、`failed/`，失败时重新加载只读源 `.map`；
 - Risk 必须额外检查活动 burg 的 cell 唯一性和双向引用，发现冲突立即 `failed` 并回滚。
 
-模块依赖方向固定为“领域模块依赖共享基础和验证恢复”；领域模块之间不互相调用。这样 Risk 等待上游时，Keep/Erase、生物群系/Relief Icons 和地点/标签仍可独立开发、测试和合并，但整个 v0.3.0 Release 仍遵守 Risk 的发布门槛。
+模块依赖方向固定为“领域模块依赖共享基础和验证恢复”；领域模块之间不互相调用。这样 Risk 等待上游时，Keep/Erase、生物群系/Relief Icons 和地点/标签仍可独立开发、测试、合并和构成 v0.3.0 Release；Risk 的稳定实现转入 v0.4.0。
 
 ## 14. 测试策略
 
@@ -692,11 +694,11 @@ skill/fantasy-map-generator-skill/
 - `source.svg` 缺失时的重新导出和拒绝两种路径；
 - source/staging/final/review/failed 任意两者经 realpath 解析为同一路径时拒绝；
 - staging 验证失败后不得生成 final，失败产物进入隔离目录；
-- 派生数据矩阵仍有 `experiment_required` 时阻止对应能力进入 M2；存在 `blocked_by_upstream_restore_conflict` 时只阻止 Risk 稳定实现和 v0.3.0 Release，不阻止模块边界评审已放行的其他 M2 工作；
+- 派生数据矩阵仍有 `experiment_required` 时阻止对应能力进入 M2；存在 `blocked_by_upstream_restore_conflict` 时只阻止 Risk 稳定实现和 v0.4.0 Release，不阻止模块边界评审已放行的 v0.3.0 工作；
 - seed/mapId unavailable 时必须包含原因；
 - 用户请求、智能体推断和页面证据分层记录；
 - before/after 不变量 pass/fail；
-- `Keep`、`Erase`、`Risk` 三种模式分别覆盖成功、重算副作用、回滚和 unresolved 场景；
+- `Keep`、`Erase` 分别覆盖成功、重算副作用和回滚场景；Risk 仅覆盖阻塞、负向完整性检查和回滚场景，稳定复验属于 v0.4.0；
 - `paint_biome` 覆盖陆地目标、水域拒绝、森林/针叶林/湿地图标族和保存/重载场景；
 - `regenerate_relief_icons` 覆盖随机位置差异、河流/水域不绘制和双语 SVG 输出；
 - `Risk` 后置快照出现重复 burg cell 或 `burg.cell` 反向引用不一致时必须判为 `failed` 并触发回滚；
@@ -710,7 +712,7 @@ skill/fantasy-map-generator-skill/
 - 加载现有 `.map`；
 - 提取 before snapshot；
 - 执行有限地形编辑；
-- 分别执行 `Keep`、`Erase`、`Risk` 高度图模式；
+- v0.3.0 分别执行 `Keep`、`Erase` 高度图模式；Risk 复验列入 v0.4.0；
 - 在 `Keep` 中分别执行 `adjust_height`、`flatten` 和 `smooth`；
 - 执行至少一种陆地 biome 编辑并重绘原生 Relief Icons；
 - 执行地点或标签编辑；
@@ -733,7 +735,7 @@ skill/fantasy-map-generator-skill/
 
 - 继续使用日本宏观轮廓和四大岛布局；
 - 在不改变海岸线的前提下调整一个陆地区域的高度；
-- 默认使用 `Keep`；`Erase` 或 `Risk` 只有在 edit-plan 明确允许放宽宏观轮廓政策并再次确认时才可用于该案例；
+- 默认使用 `Keep`；`Erase` 只有在 edit-plan 明确允许放宽宏观轮廓政策并再次确认时才可用于 v0.3.0 案例；Risk 案例转入 v0.4.0；
 - 修改一个幻想地点或标签；
 - 验证 country-reference 风险记录和双语一致性。
 
@@ -771,7 +773,7 @@ python -X utf8 <installed-skill-creator>/scripts/quick_validate.py `
 - Risk 当前 6 轮含聚落地图实验均为结构失败；Issue #1565 和复现附件已提交，上游 `master` 复核仍有相同覆盖写入。M1 不再做普通换图实验或本地源码补丁。
 - 建立 `editing-module-boundary-review.md`，并按第 12、13 节锁定五个职责模块。
 
-M1 调研与模块边界评审已完成。其输出允许不依赖 Risk 的模块进入 M2；Risk 保持 `reported_upstream / waiting_for_maintainer`，不视为 M1 未完成的重复实验任务，但继续阻止 Risk 稳定实现和 v0.3.0 发布。
+M1 调研与模块边界评审已完成。其输出允许不依赖 Risk 的模块进入 M2；Risk 保持 `reported_upstream / waiting_for_maintainer`，不视为 M1 未完成的重复实验任务，并转入 v0.4.0 范围，不阻止 v0.3.0 发布。
 
 ### M2：数据契约和纯脚本
 
@@ -782,20 +784,24 @@ M1 调研与模块边界评审已完成。其输出允许不依赖 Risk 的模�
 
 M2 只提供纯数据和文件事务契约，不操作浏览器，也不代表 M3 页面编辑闭环已经实现。`pass`/`unresolved` 的 staging 提升必须携带已验证的 edit-record，并在提升前重新核对计划与源文件指纹；Risk 仍只能解析、记录阻塞和执行负向完整性检查。
 
-### M3：三模式地形/高度图编辑闭环
+### M3：Keep/Erase 地形/高度图编辑闭环
 
 - [x] 增加锁定 Release 的 Heightmap snapshot extractor，覆盖网格高度、land mask、掩膜外 hash、burg 双向引用和双语 SVG 几何 hash；
 - [x] 建立日本参考地图的 Keep 计划、before snapshot 和 resolved target，并绑定项目所有者批准的 plan hash；
 - [x] 在 Azgaar Release `v1.124` 真实页面执行日本 Keep 编辑：grid cell `5933` 高度 `50 -> 45`，land filter、掩膜外高度、海岸线、宏观轮廓、主要岛屿布局和 burg 引用均通过；
 - [x] 保存并重载 `.map` 后确认高度 `45` 持久化，导出 `.map`、PNG 及同图英文/中文 SVG；两份 SVG 几何 hash 一致且碰撞报告均为 `pass`；
 - [x] 生成 `edit-record.json` 并在提升前重新核对计划与源文件指纹；四个非空 staging 工件已原子提升到 `examples/japan-edit/session/final/`；
-- [ ] 完成 Erase 的正式 edit-plan、edit-record、保存/重载、派生数据报告和回滚闭环；
-- [ ] 等待 Risk 官方修复进入可锁定 Release 后完成真实页面复验和回滚闭环；
-- [ ] 完成武侠案例的地形编辑。
+- [x] 完成日本 Keep + Align/flatten 8-cell 案例：anchor cell `5933`、radius `12`，目标高度 `50 -> 45`，比较报告和 edit-record 均为 `pass`；
+- [x] 完成日本 Keep + Smooth 8-cell 案例：radius `12`、归一化 power `0.5`（页面 Power `5`）、iterations `1`，局部粗糙度下降，比较报告和 edit-record 均为 `pass`；
+- [x] 完成 Erase 的正式 edit-plan、edit-record、保存/重载、派生数据报告和回滚闭环；
+- [ ] Risk 转入 v0.4.0：等待官方修复进入可锁定 Release 后完成真实页面复验和回滚闭环；
+- [x] 完成原创武侠案例：Keep 高度编辑、Taiga biome/Relief Icons 重绘和 Burg 改名均通过真实页面闭环；英文/中文 SVG 几何一致，比较报告和 edit-record 均为 `pass`。
 
-日本 Keep 案例的计划、页面证据、before/after snapshot、比较结果、双语碰撞报告和最终记录位于 `skill/fantasy-map-generator-skill/examples/japan-edit/`。该案例只证明锁定 Release 上 `Keep + land filter + 单陆地 cell adjust_height` 的稳定路径，不把结论外推到 Erase、Risk、跨陆海阈值或任意 filter。
+日本 Keep 的三个案例计划、页面证据、before/after snapshot、比较结果、双语碰撞报告和最终记录均位于 `skill/fantasy-map-generator-skill/examples/japan-edit/`。Align 和 Smooth 已完成物理 `.map`、PNG 及双语 SVG 的隔离归档；Smooth 的跨运行逐 cell 结果不作为确定性不变量。上述案例仍不把结论外推到 Erase、Risk、跨陆海阈值或任意 filter。
 
-Keep 和 Erase 可先实现并分别验收。Risk 只保留计划解析、失败检测和回滚契约；官方修复通过真实页面复验前，不接入稳定执行路径，M3 整体完成状态保持阻塞。
+原创武侠案例 `wuxia-edit-20260809` 的运行时证据保留在本地忽略目录；逻辑工件和哈希见 `editing-evidence-index.md`。该案例覆盖 7 个陆地 grid cell 的 `Keep + Raise`（每格 `+7`）、9 个陆地 pack cell 的 Taiga 重绘（`368 -> 377`）、原生 Relief Icons 重绘和 Burg ID `14` 改名；不把本地大型地图和图像工件提交到仓库。
+
+Keep 和 Erase 可先实现并分别验收。Risk 只保留计划解析、失败检测和回滚契约；官方修复通过真实页面复验前，不接入稳定执行路径，但不阻塞 v0.3.0 的 M3 完成状态。
 
 ### M3.1：生物群系和 Relief Icons 闭环
 
@@ -838,7 +844,7 @@ docs/v0.3.0
 
 所有 topic branch 都从当时最新的 `main` 创建并逐个通过 PR 合并，不从长期 foundation 分支继续分叉。`feat/v0.3.0-editing-foundation` 只负责已验证后的数据契约和公共脚本骨架，合并后立即结束。
 
-`feat/heightmap-editing` 先实现 Keep 和 Erase；Risk 稳定执行必须等待官方修复进入可锁定基线并通过独立复验，不能把本地 Azgaar 源码补丁混入该分支。其他 topic branch 不因 Risk 等待上游而暂停。
+`feat/heightmap-editing` 先实现 Keep 和 Erase；Risk 稳定执行属于 v0.4.0，必须等待官方修复进入可锁定基线并通过独立复验，不能把本地 Azgaar 源码补丁混入该分支。其他 topic branch 不因 Risk 等待上游而暂停。
 
 一个分支只处理一个主题。中国参考案例继续保持本地验证状态，不进入 v0.3.0 Git 提交或 Release。
 
@@ -850,7 +856,7 @@ docs/v0.3.0
 | 高度修改触发大范围派生数据重算 | 限制编辑掩膜和高度范围；建立 preserve/regenerate/invalidate 矩阵 |
 | `Keep` 编辑跨越陆海阈值 | 拒绝执行；`Risk` 只有显式 `allow_bounded_change` + 用户批准才允许尝试 |
 | `Erase` 派生数据重建产生实体变化 | 记录 rebuild/entity diff；旧实体不作为不变量 |
-| `Risk` 恢复结果破坏引用 | Issue #1565 已报告并附复现；等待官方修复，不采用本地源码补丁；修复复验前阻止稳定执行和 Release，引用不完整时 failed 并回滚 |
+| `Risk` 恢复结果破坏引用 | Issue #1565 已报告并附复现；等待官方修复，不采用本地源码补丁；修复复验前阻止 v0.4.0 的稳定执行和 Release，引用不完整时 failed 并回滚 |
 | biome 编辑只改变批准的陆地 cell | 解析前后 land/water，水域目标直接拒绝并回滚 |
 | Relief Icons 重绘具有随机性 | 记录图标族/覆盖区域和允许差异，不比较精确坐标 |
 | 海洋被误当成 biome 图标编辑 | 使用 Heightmap/OceanLayers，明确 Marine 不生成 Relief Icons |
@@ -864,12 +870,12 @@ docs/v0.3.0
 
 只有同时满足以下条件，v0.3.0 才可进入发布准备：
 
-- 三种高度图模式和地点/标签编辑均通过真实 Release 页面闭环；
+- Keep、Erase 两种高度图模式和地点/标签编辑均通过真实 Release 页面闭环；Risk 属于 v0.4.0，不是 v0.3.0 发布条件；
 - 至少一种陆地 biome 编辑和原生 Relief Icons 重绘通过真实 Release 页面闭环；
 - 页面入口、fallback 和源码证据写入编辑命令目录；
-- 派生数据矩阵不再包含 `experiment_required` 或 `blocked_by_upstream_restore_conflict`；
+- v0.3.0 范围内的派生数据矩阵不再包含 `experiment_required`；Risk 保持 `blocked_by_upstream_restore_conflict` 并在 v0.4.0 单独追踪；
 - edit-plan、selector、snapshot 和 edit-record 脚本及测试完成；
-- `Keep` 的海岸线和编辑掩膜外不变量通过；`Erase` 的重建报告和 `Risk` 的恢复/海岸线报告通过；
+- `Keep` 的海岸线和编辑掩膜外不变量通过；`Erase` 的重建报告通过；Risk 的恢复/海岸线报告作为 v0.4.0 的发布条件；
 - 地点/标签编辑使用稳定 ID，非目标对象不变；
 - 高风险操作有用户确认记录；
 - 失败场景能够恢复源地图；

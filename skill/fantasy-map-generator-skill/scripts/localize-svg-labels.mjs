@@ -51,15 +51,23 @@ function splitLines(value) {
   return String(value).replace(/\r\n?/g, "\n").split("\n");
 }
 
-function renderTextPath(inner, value) {
-  const path = inner.match(/<textPath\b([^>]*)>[\s\S]*?<\/textPath>/i);
-  if (!path) return escapeXml(value);
+function renderNativeLabelContent(inner, value) {
   const lines = splitLines(value);
-  const tspans = lines.map((line, index) => {
-    const dy = index === 0 ? "" : ' dy="1em"';
-    return `<tspan x="0"${dy}>${escapeXml(line)}</tspan>`;
-  }).join("");
-  return `<textPath${path[1]}>${tspans}</textPath>`;
+  const tspan = /(<tspan\b[^>]*>)([\s\S]*?)(<\/tspan>)/gi;
+  const matches = [...inner.matchAll(tspan)];
+  if (matches.length) {
+    if (lines.length > matches.length) {
+      throw new Error(`localized label has ${lines.length} lines, but the native label has only ${matches.length} tspan elements`);
+    }
+    let index = 0;
+    return inner.replace(tspan, (match, opening, content, closing) => `${opening}${escapeXml(lines[index++] ?? "")}${closing}`);
+  }
+
+  const textPath = /(<textPath\b[^>]*>)([\s\S]*?)(<\/textPath>)/i;
+  if (textPath.test(inner)) {
+    return inner.replace(textPath, (match, opening, content, closing) => `${opening}${escapeXml(value)}${closing}`);
+  }
+  return escapeXml(value);
 }
 
 function replaceNativeLabel(svg, id, value, fontFamily, locale) {
@@ -70,7 +78,7 @@ function replaceNativeLabel(svg, id, value, fontFamily, locale) {
     replaced = true;
     const withFont = replaceAttribute(opening, "font-family", fontFamily);
     const withLocale = replaceAttribute(withFont, "data-label-locale", locale);
-    return `${withLocale}${renderTextPath(inner, value)}${closing}`;
+    return `${withLocale}${renderNativeLabelContent(inner, value)}${closing}`;
   });
   if (!replaced) throw new Error(`native label id not found: ${id}`);
   return output;
