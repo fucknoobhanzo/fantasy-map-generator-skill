@@ -1,0 +1,214 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "japan-kanto-align-001",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "145120756"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1785655349885
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786248614942
+    },
+    {
+      "name": "japan-kanto-align-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ]
+    },
+    {
+      "name": "japan-kanto-align-001:approved_target",
+      "status": "pass",
+      "expected": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "before": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ],
+      "after": [
+        5800,
+        5801,
+        5802,
+        5932,
+        5933,
+        5934,
+        6065,
+        6066
+      ]
+    },
+    {
+      "name": "japan-kanto-align-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:target_height",
+      "status": "pass",
+      "before": "sha256:9f0e0ba96316f9cc1667053c2c96fc518f434f831a3a660456d26f3febe31779",
+      "after": "sha256:f2ea6446a7fc89bb7b664ebd2ffc2b6e2934536df76a1078bc1d962afd2f3e72"
+    },
+    {
+      "name": "japan-kanto-align-001:target_effect",
+      "status": "pass",
+      "changed_cells": 8
+    },
+    {
+      "name": "japan-kanto-align-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-kanto-align-001:approved_height_result",
+      "status": "pass",
+      "mismatches": []
+    },
+    {
+      "name": "japan-kanto-align-001:changed_cell_count",
+      "status": "pass",
+      "reported": 8,
+      "measured": 8
+    },
+    {
+      "name": "japan-kanto-align-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "japan-kanto-align-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-kanto-align-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-kanto-align-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:3252d5c1d4be550243b7ff70b0b3971858df1f5677fac5379514a2f87e6fd2e7",
+        "zh-CN": "sha256:3252d5c1d4be550243b7ff70b0b3971858df1f5677fac5379514a2f87e6fd2e7"
+      }
+    }
+  ],
+  "failures": [],
+  "unresolved": [],
+  "warnings": []
+}

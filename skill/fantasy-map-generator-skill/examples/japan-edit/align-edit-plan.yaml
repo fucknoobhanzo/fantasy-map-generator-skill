@@ -1,0 +1,54 @@
+schema_version: "0.3"
+plan_id: japan-kanto-align-001
+requested_at: "2026-08-09T12:00:00+08:00"
+request:
+  user_text: "继续 v0.3.0 开发，完成日本参考地图的 Keep + Align 真实编辑案例"
+  agent_inferences:
+    - "Use the verified Kanto-region anchor cell 5933 and its eight-cell Keep target resolved from the page run."
+    - "Use Azgaar's Align brush with anchor height 45 and radius 12; preserve the coastline and data outside the edit mask."
+source:
+  map: ../japan-reference/output.map
+  svg: ../japan-reference/source.svg
+  generation_record: ../japan-reference/generation-record.json
+  svg_policy: reject_if_missing
+mode: country-reference
+operations:
+  - id: japan-kanto-align-001
+    family: terrain
+    action: flatten
+    target:
+      selector: cell_ids
+      subtype: terrain_region
+      value: [5800, 5801, 5802, 5932, 5933, 5934, 6065, 6066]
+      min_cells: 1
+      max_cells: 8
+    parameters:
+      anchor_cell: 5933
+      anchor_height: 45
+      radius: 12
+      heightmap_mode: keep
+      allow_erosion: false
+      coastline_policy: preserve
+      derived_data_expectation: preserve
+      expected_affected_domains: [height]
+    preserve:
+      - coastline
+      - outside_edit_mask
+      - macro_outline
+      - major_island_layout
+    risk: high
+confirmation:
+  required: true
+  status: approved
+  user_acknowledged_at: "2026-08-09T12:00:30+08:00"
+  user_confirmation_text: "按你计划进行"
+  plan_hash: "sha256:9c33827fd07173cd7cdc3a772c4ea7187865c14fbba1a901f9b1f51397780f66"
+outputs:
+  staging_directory: session/align/staging
+  final_directory: session/align/final
+  review_directory: session/align/review
+  failed_directory: session/align/failed
+  map: japan-kanto-align.map
+  png: japan-kanto-align.png
+  svg_en: japan-kanto-align.en-US.svg
+  svg_zh: japan-kanto-align.zh-CN.svg

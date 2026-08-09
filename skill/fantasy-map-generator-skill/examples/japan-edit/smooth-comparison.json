@@ -1,0 +1,215 @@
+{
+  "schema_version": "0.3",
+  "plan_id": "japan-hokkaido-smooth-001",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "snapshot:schema_version",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:phase",
+      "status": "pass"
+    },
+    {
+      "name": "release:tag",
+      "status": "pass",
+      "field": "release.tag"
+    },
+    {
+      "name": "release:tag:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:commit",
+      "status": "pass",
+      "field": "release.commit"
+    },
+    {
+      "name": "release:commit:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "release:application_version",
+      "status": "pass",
+      "field": "release.application_version"
+    },
+    {
+      "name": "release:application_version:baseline",
+      "status": "pass"
+    },
+    {
+      "name": "snapshot:map.width",
+      "status": "pass",
+      "field": "map.width"
+    },
+    {
+      "name": "snapshot:map.height",
+      "status": "pass",
+      "field": "map.height"
+    },
+    {
+      "name": "snapshot:map.viewbox",
+      "status": "pass",
+      "field": "map.viewbox"
+    },
+    {
+      "name": "identity:seed",
+      "status": "pass",
+      "value": "145120756"
+    },
+    {
+      "name": "identity:before_map_id",
+      "status": "pass",
+      "value": 1785655349885
+    },
+    {
+      "name": "identity:after_map_id",
+      "status": "pass",
+      "value": 1786249592525
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:resolved_target",
+      "status": "pass",
+      "matched_ids": [
+        3810,
+        3942,
+        3943,
+        3944,
+        4075,
+        4076,
+        4077,
+        4209
+      ]
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:approved_target",
+      "status": "pass",
+      "expected": [
+        3810,
+        3942,
+        3943,
+        3944,
+        4075,
+        4076,
+        4077,
+        4209
+      ],
+      "before": [
+        3810,
+        3942,
+        3943,
+        3944,
+        4075,
+        4076,
+        4077,
+        4209
+      ],
+      "after": [
+        3810,
+        3942,
+        3943,
+        3944,
+        4075,
+        4076,
+        4077,
+        4209
+      ]
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:before_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:after_target_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:preserve:coastline",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:preserve:outside_edit_mask",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:preserve:macro_outline",
+      "status": "pass",
+      "field": "map.macro_outline_hash"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:preserve:major_island_layout",
+      "status": "pass",
+      "field": "map.major_island_layout_hash"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:target_height",
+      "status": "pass",
+      "before": "sha256:6d1a1f981aed1946cca081afdb8870eebe8aa9bcd38f44c719194335505e1def",
+      "after": "sha256:39fdbb7c7e9b5efb774a66d4f5cd5e381747b4e1b2fa055ab9b022534d74e5db"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:target_effect",
+      "status": "pass",
+      "changed_cells": 8
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:target_height_cells",
+      "status": "pass"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:changed_cell_count",
+      "status": "pass",
+      "reported": 8,
+      "measured": 8
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:roughness",
+      "status": "pass",
+      "before": 9.5,
+      "after": 7.607143
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:land_count",
+      "status": "pass",
+      "field": "map.land_count"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:coastline_signature",
+      "status": "pass",
+      "field": "map.coastline_signature"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:outside_edit_mask_height_hash",
+      "status": "pass",
+      "field": "invariants.outside_edit_mask_height_hash"
+    },
+    {
+      "name": "japan-hokkaido-smooth-001:land_filter",
+      "status": "pass"
+    },
+    {
+      "name": "svg:native_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:required_groups",
+      "status": "pass",
+      "missing": []
+    },
+    {
+      "name": "svg:bilingual_geometry",
+      "status": "pass",
+      "hashes": {
+        "en-US": "sha256:f69ab7ebd389d009e317289486768017d28f006630679790c7383388feee16ba",
+        "zh-CN": "sha256:f69ab7ebd389d009e317289486768017d28f006630679790c7383388feee16ba"
+      }
+    }
+  ],
+  "failures": [],
+  "unresolved": [],
+  "warnings": []
+}

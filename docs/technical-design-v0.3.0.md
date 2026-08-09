@@ -1,6 +1,6 @@
 # Fantasy Map Generator Skill v0.3.0 技术方案
 
-> 状态：Draft；M1、M2 已完成，M3 首个 Keep 真实案例已通过，Erase 仍待正式闭环，Risk 为 `reported_upstream / waiting_for_maintainer`
+> 状态：Draft；M1、M2 已完成，M3 Keep 的 `adjust_height`、Align/flatten 和 Smooth 日本真实案例已通过；Erase 实验为 `pass_with_limitations` 且仍待正式闭环，Risk 为 `reported_upstream / waiting_for_maintainer`
 > 版本：`v0.3.0`  
 > 项目：`fantasy-map-generator-skill`  
 > 需求基线：[`requirements-v0.3.0.md`](requirements-v0.3.0.md)  
@@ -143,7 +143,7 @@ Skill 只定义页面中应执行的操作、输入输出契约和验证方法�
 - 记录旧实体与新实体的数量、ID、名称、坐标和引用完整性；
 - 任何未完成的重建、悬空引用或导出失败都必须进入 `failed`，不能复用 `Keep` 的 preserve 结论。
 
-同 Release 实验已完成保存、重载和 SVG/PNG 导出，证明 `regenerateErasedData()` 会清理并重新生成大量派生模块。回滚为 data-pass / visual-partial：源 `.map` 的数据数组恢复，但该源工件本身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。`allowErosion` 未在 finalization 前记录，当前实验不能推断其历史值。
+同 Release 实验已完成保存、重载和 SVG/PNG 导出，证明 `regenerateErasedData()` 会清理并重新生成大量派生模块。正式 after snapshot 现在还必须记录页面 filter、finalize 前的 `allowErosion.checked`、重载、四件套导出和回滚证据；比较器会拒绝缺少这些字段的结果。现有实验回滚为 data-pass / visual-partial：源 `.map` 的数据数组恢复，但该源工件本身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。由于 `allowErosion` 未在 finalization 前记录，该实验只能保留为 `pass_with_limitations`，不能生成 `final` edit-record。
 
 #### 5.2.3 `Risk`
 
@@ -513,6 +513,8 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6
 - 地点 ID、名称、坐标摘要；
 - SVG 原生分组和自定义标签分组摘要。
 
+Erase 的 after snapshot 还必须包含 `execution_evidence[operation_id]`：实际页面 filter、finalize 前捕获的 `allowErosion` 布尔值、finalize/reload 状态、`.map`/PNG/英文 SVG/中文 SVG 四件套导出状态，以及 data/visual rollback 状态。缺少这些字段不能标记为 `pass`。
+
 涉及 Relief Icons 时，快照还应包含 terrain 图层样式、图标族/数量摘要和“位置随机、不可作为精确不变量”的说明。
 
 ### 10.2 不变量
@@ -522,10 +524,10 @@ M1 完成时必须用真实策略替换所有 `experiment_required`。Risk 的 6
 - `Keep`：海岸线拓扑、主要岛屿数量、编辑掩膜外高度和非目标实体保持；
 - `paint_biome`：目标外 biome 保持，目标 cell 只出现批准的 biome ID；原生 Relief Icons 只按图标族和覆盖区域检查，精确坐标作为允许差异；
 - `regenerate_relief_icons`：biome 数据保持，terrain 图标层可重绘；水域和河流不生成 Relief Icons；
-- `Erase`：允许实体 ID、名称和数量变化，但必须有重建报告、引用完整性检查和变化记录；
+- `Erase`：允许实体 ID、名称和数量变化，但必须有重建报告、引用完整性检查、执行/重载/导出证据和变化记录；缺少 `allowErosion` 历史快照或出现结构引用错误时为 `failed`，仅视觉回滚 partial 时为 `review/unresolved`；
 - `Risk`：必须有海岸线变化报告、old→new 实体映射或删除记录；映射信息不足但引用仍完整时只能 `review/unresolved`；
 - 活动聚落必须各自占用唯一的 pack cell，且 `burg.cell -> pack.cells.burg[cell] -> burg.i` 往返一致；重复占用、反向引用覆盖或其他悬空引用一律 `failed` 并回滚，不能降级为 `unresolved`；
-- 原生 SVG 关键分组仍存在；
+- 原生 SVG 关键分组仍存在；Erase 允许页面重建显示分组，但 `labels`、`states`、`burgLabels` 等声明的 required groups 必须存在；
 - 英文和中文 SVG 使用相同的编辑后地图几何和标签坐标；
 - 输出文件存在、非空且通过现有结构校验。
 
@@ -789,11 +791,13 @@ M2 只提供纯数据和文件事务契约，不操作浏览器，也不代表 M
 - [x] 在 Azgaar Release `v1.124` 真实页面执行日本 Keep 编辑：grid cell `5933` 高度 `50 -> 45`，land filter、掩膜外高度、海岸线、宏观轮廓、主要岛屿布局和 burg 引用均通过；
 - [x] 保存并重载 `.map` 后确认高度 `45` 持久化，导出 `.map`、PNG 及同图英文/中文 SVG；两份 SVG 几何 hash 一致且碰撞报告均为 `pass`；
 - [x] 生成 `edit-record.json` 并在提升前重新核对计划与源文件指纹；四个非空 staging 工件已原子提升到 `examples/japan-edit/session/final/`；
+- [x] 完成日本 Keep + Align/flatten 8-cell 案例：anchor cell `5933`、radius `12`，目标高度 `50 -> 45`，比较报告和 edit-record 均为 `pass`；
+- [x] 完成日本 Keep + Smooth 8-cell 案例：radius `12`、归一化 power `0.5`（页面 Power `5`）、iterations `1`，局部粗糙度下降，比较报告和 edit-record 均为 `pass`；
 - [ ] 完成 Erase 的正式 edit-plan、edit-record、保存/重载、派生数据报告和回滚闭环；
 - [ ] 等待 Risk 官方修复进入可锁定 Release 后完成真实页面复验和回滚闭环；
 - [ ] 完成武侠案例的地形编辑。
 
-日本 Keep 案例的计划、页面证据、before/after snapshot、比较结果、双语碰撞报告和最终记录位于 `skill/fantasy-map-generator-skill/examples/japan-edit/`。该案例只证明锁定 Release 上 `Keep + land filter + 单陆地 cell adjust_height` 的稳定路径，不把结论外推到 Erase、Risk、跨陆海阈值或任意 filter。
+日本 Keep 的三个案例计划、页面证据、before/after snapshot、比较结果、双语碰撞报告和最终记录均位于 `skill/fantasy-map-generator-skill/examples/japan-edit/`。Align 和 Smooth 已完成物理 `.map`、PNG 及双语 SVG 的隔离归档；Smooth 的跨运行逐 cell 结果不作为确定性不变量。上述案例仍不把结论外推到 Erase、Risk、跨陆海阈值或任意 filter。
 
 Keep 和 Erase 可先实现并分别验收。Risk 只保留计划解析、失败检测和回滚契约；官方修复通过真实页面复验前，不接入稳定执行路径，M3 整体完成状态保持阻塞。
 

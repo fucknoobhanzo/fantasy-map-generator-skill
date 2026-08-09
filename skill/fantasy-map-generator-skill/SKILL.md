@@ -98,13 +98,14 @@ Keep the English and Chinese output records separate, but record that they share
 
 ### 5.2 Plan guarded edits to an existing map
 
-For an edit request, keep the user's entry point in natural language and generate an internal v0.3.0 edit-plan. Read [edit-plan-schema.md](references/edit-plan-schema.md), [map-state-snapshot.md](references/map-state-snapshot.md), and [editing-safety-and-recovery.md](references/editing-safety-and-recovery.md) before changing page state. Use [editing-command-catalog.md](references/editing-command-catalog.md) only for operations that have page evidence on the locked Release.
+For an edit request, keep the user's entry point in natural language and generate an internal v0.3.0 edit-plan. Read [edit-plan-schema.md](references/edit-plan-schema.md), [map-state-snapshot.md](references/map-state-snapshot.md), [heightmap-editing-guide.md](references/heightmap-editing-guide.md), and [editing-safety-and-recovery.md](references/editing-safety-and-recovery.md) before changing page state. Use [editing-command-catalog.md](references/editing-command-catalog.md) only for operations that have page evidence on the locked Release.
 
 1. Start with a pending plan and final read-only source files. Run `node scripts/edit-plan-parser.mjs --plan edit-plan.yaml --prepare` to compute the review fingerprint.
 2. Extract a before snapshot in the real page context. For locked-Release Heightmap plans with explicit grid `cell_ids`, use `scripts/extract-heightmap-snapshot.mjs` as described in [heightmap-snapshot-guide.md](references/heightmap-snapshot-guide.md) to add deterministic file evidence. Run `scripts/selector-resolver.mjs --prepare` and show the operation, resolved scope, preserve rules, risks, output directories, and computed hash.
 3. After explicit approval, bind that hash and rerun both the parser and selector resolver without `--prepare`. Continue only when the plan is approved and every target remains `resolved`.
-4. Export all edited artifacts to staging, extract the after snapshot, and run `scripts/compare-map-snapshots.mjs`.
-5. Use `scripts/write-edit-record.mjs` to record `pass`, `failed`, `unresolved`, or `cancelled`. Route passing output to `final`, structurally safe manual-review output to `review`, and failed output to `failed`.
+4. For terrain operations, generate the browser-independent workflow with `scripts/heightmap-workflow.mjs`. It maps `flatten` to Azgaar's `Align` brush, enforces the Keep land filter, records Erase's `allowErosion` setting, and blocks Risk on the locked Release.
+5. Export all edited artifacts to staging, extract the after snapshot, and run `scripts/compare-map-snapshots.mjs`.
+6. Use `scripts/write-edit-record.mjs` to record `pass`, `failed`, `unresolved`, or `cancelled`. Route passing output to `final`, structurally safe manual-review output to `review`, and failed output to `failed`.
 
 These scripts implement the pure-data M2 contract; they do not automate the browser or patch Azgaar. Risk remains represented in the schema but is blocked from stable execution on v1.124 pending an official upstream fix and real-page revalidation. Never downgrade a burg reference conflict or missing required invariant to `unresolved`.
 

@@ -1,0 +1,55 @@
+schema_version: "0.3"
+plan_id: japan-hokkaido-smooth-001
+requested_at: "2026-08-09T12:34:00+08:00"
+request:
+  user_text: "继续 v0.3.0 开发，完成日本参考地图的 Keep + Smooth 真实编辑案例"
+  agent_inferences:
+    - "Use the verified northern Japan land region around cell 4076 as a small terrain smoothing target."
+    - "Use radius 12 and normalized power 0.5; the locked Release page represents normalized power 0.5 with its Power 5 control."
+    - "Keep all selected cells on land and preserve the coastline and data outside the edit mask."
+source:
+  map: ../japan-reference/output.map
+  svg: ../japan-reference/source.svg
+  generation_record: ../japan-reference/generation-record.json
+  svg_policy: reject_if_missing
+mode: country-reference
+operations:
+  - id: japan-hokkaido-smooth-001
+    family: terrain
+    action: smooth
+    target:
+      selector: cell_ids
+      subtype: terrain_region
+      value: [3810, 3942, 3943, 3944, 4075, 4076, 4077, 4209]
+      min_cells: 1
+      max_cells: 8
+    parameters:
+      radius: 12
+      power: 0.5
+      iterations: 1
+      heightmap_mode: keep
+      allow_erosion: false
+      coastline_policy: preserve
+      derived_data_expectation: preserve
+      expected_affected_domains: [height]
+    preserve:
+      - coastline
+      - outside_edit_mask
+      - macro_outline
+      - major_island_layout
+    risk: high
+confirmation:
+  required: true
+  status: approved
+  user_acknowledged_at: "2026-08-09T12:34:30+08:00"
+  user_confirmation_text: "继续"
+  plan_hash: "sha256:189dd3d001f8a81d73d57153f13bc656593e402dd90261f9d80362474fa97626"
+outputs:
+  staging_directory: session/smooth/staging
+  final_directory: session/smooth/final
+  review_directory: session/smooth/review
+  failed_directory: session/smooth/failed
+  map: japan-hokkaido-smooth.map
+  png: japan-hokkaido-smooth.png
+  svg_en: japan-hokkaido-smooth.en-US.svg
+  svg_zh: japan-hokkaido-smooth.zh-CN.svg

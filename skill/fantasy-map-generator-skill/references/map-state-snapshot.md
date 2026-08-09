@@ -68,7 +68,7 @@ Create one `targets[operation_id]` entry for every operation in both snapshots. 
 ## Operation-specific evidence
 
 - Keep: record `land_count`, `coastline_signature`, and `outside_edit_mask_height_hash` before and after.
-- Erase: add `regeneration_reports[operation_id]` and a passing `reference_integrity` report.
+- Erase: add `regeneration_reports[operation_id]` and a passing `reference_integrity` report. The after snapshot must also include `execution_evidence[operation_id]` with the page filter, the boolean `allow_erosion`, `allow_erosion_captured_before_finalize: true`, passing `finalize`, `reload`, and four-artifact `exports` checks, plus `rollback.data_status`. `rollback.visual_status: partial|unavailable` is `unresolved`; a missing or failed execution field is structural `failed`. Erase may rebuild the SVG display groups, so comparison only requires the declared `required_groups`, not every before-snapshot group.
 - Risk: add `places.active_burgs`, `places.cell_burg_refs`, and `entity_mappings[operation_id]`. Duplicate cells or broken reverse references are structural failures.
 - `paint_biome`: record target cell `land` and `biome_id`, plus `outside_biome_hash`.
 - `regenerate_relief_icons`: preserve `biome_hash`; summarize icon families and record water/river counts rather than exact random coordinates.

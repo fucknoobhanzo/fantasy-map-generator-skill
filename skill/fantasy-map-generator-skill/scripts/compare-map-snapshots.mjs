@@ -247,6 +247,56 @@ function compareKeep(checks, before, after, operation) {
 }
 
 function compareErase(checks, after, operation) {
+  const evidence = after.execution_evidence?.[operation.id];
+  if (!isRecord(evidence)) {
+    addCheck(checks, `${operation.id}:execution_evidence`, "failed", {
+      reason: "Erase requires filter, allowErosion, finalize, reload, export, and rollback evidence"
+    });
+    return;
+  }
+
+  const filterValid = isNonEmptyString(evidence.filter)
+    || (isRecord(evidence.filter) && Object.keys(evidence.filter).length > 0);
+  addCheck(checks, `${operation.id}:filter_evidence`, filterValid ? "pass" : "failed", {
+    reason: filterValid ? undefined : "the page filter selected for Erase must be recorded"
+  });
+
+  const erosionValid = typeof evidence.allow_erosion === "boolean"
+    && evidence.allow_erosion_captured_before_finalize === true
+    && evidence.allow_erosion === operation.parameters.allow_erosion;
+  addCheck(checks, `${operation.id}:allow_erosion_evidence`, erosionValid ? "pass" : "failed", {
+    expected: operation.parameters.allow_erosion,
+    actual: evidence.allow_erosion,
+    captured_before_finalize: evidence.allow_erosion_captured_before_finalize === true,
+    reason: erosionValid ? undefined : "allowErosion must be captured immediately before finalization and match the plan"
+  });
+
+  const finalizeValid = isRecord(evidence.finalize) && evidence.finalize.status === "pass";
+  const reloadValid = isRecord(evidence.reload) && evidence.reload.status === "pass";
+  const exportsValid = isRecord(evidence.exports)
+    && evidence.exports.status === "pass"
+    && isRecord(evidence.exports.artifacts)
+    && ["map", "png", "svg_en", "svg_zh"].every(name => evidence.exports.artifacts[name] === "pass");
+  const dataRollbackValid = isRecord(evidence.rollback) && evidence.rollback.data_status === "pass";
+  addCheck(checks, `${operation.id}:finalize`, finalizeValid ? "pass" : "failed", {
+    reason: finalizeValid ? undefined : "Erase finalization evidence is missing or not passing"
+  });
+  addCheck(checks, `${operation.id}:reload`, reloadValid ? "pass" : "failed", {
+    reason: reloadValid ? undefined : "Erase output must be reloaded successfully in the same Release"
+  });
+  addCheck(checks, `${operation.id}:exports`, exportsValid ? "pass" : "failed", {
+    reason: exportsValid ? undefined : "Erase requires passing .map, PNG, English SVG, and Chinese SVG export checks"
+  });
+  addCheck(checks, `${operation.id}:rollback_data`, dataRollbackValid ? "pass" : "failed", {
+    reason: dataRollbackValid ? undefined : "Erase requires a successful source-data rollback check"
+  });
+  const visualRollback = evidence.rollback?.visual_status;
+  const visualStatus = visualRollback === "pass" ? "pass" : ["partial", "unavailable"].includes(visualRollback) ? "unresolved" : "failed";
+  addCheck(checks, `${operation.id}:rollback_visual`, visualStatus, {
+    reason: visualStatus === "pass" ? undefined : "full visual rollback is required for a passing Erase record",
+    actual: visualRollback ?? "missing"
+  });
+
   const report = after.regeneration_reports?.[operation.id];
   if (!isRecord(report) || report.status !== "pass") {
     addCheck(checks, `${operation.id}:regeneration`, "failed", {reason: "Erase requires a passing regeneration report"});
@@ -385,13 +435,13 @@ function comparePlaceOrLabel(checks, after, operation) {
   }
 }
 
-function compareSvgEvidence(checks, before, after) {
+function compareSvgEvidence(checks, before, after, {allowGroupChanges = false} = {}) {
   const beforeGroups = before.svg?.groups;
   const afterGroups = after.svg?.groups;
   if (!Array.isArray(beforeGroups) || !Array.isArray(afterGroups) || !beforeGroups.includes("labels") || !afterGroups.includes("labels")) {
     addCheck(checks, "svg:native_groups", "failed", {reason: "before and after snapshots must retain the labels group"});
   } else {
-    const missing = beforeGroups.filter(group => group !== "customLabels" && !afterGroups.includes(group));
+    const missing = allowGroupChanges ? [] : beforeGroups.filter(group => group !== "customLabels" && !afterGroups.includes(group));
     addCheck(checks, "svg:native_groups", missing.length ? "failed" : "pass", {missing});
   }
   if (Array.isArray(after.svg?.required_groups)) {
@@ -438,7 +488,10 @@ export function compareMapSnapshots(before, after, plan) {
       addCheck(checks, `${operation.id}:derived_data`, "unresolved", {reason: "the plan requires manual review"});
     }
   }
-  compareSvgEvidence(checks, before, after);
+  const eraseAllowsSvgGroupChanges = plan.operations.length > 0 && plan.operations.every(operation =>
+    operation.family === "terrain" && operation.parameters?.heightmap_mode === "erase"
+  );
+  compareSvgEvidence(checks, before, after, {allowGroupChanges: eraseAllowsSvgGroupChanges});
   const failures = checks.filter(check => check.status === "failed");
   const unresolved = checks.filter(check => check.status === "unresolved");
   return {

@@ -80,6 +80,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 - 页面证据：同一 Release 的 before/after 实验已完成。两份 `.map` 都是页面版本 `1.125.0`、seed `135111970`，并使用同一 map ID。`regenerateErasedData()` 清理并重新生成大量派生模块；after 文件可重新加载，页面显示 563 个 burg labels 和 373 条 river paths，无控制台错误，并成功导出有效 SVG/PNG。
 - 回滚：重新加载同 Release 的 before 工件后，数据数组和 370 条 river paths 恢复，结论为 `data-pass / visual-partial`。before 工件本身的 `burgLabels` 组为空，因此不能用它证明完整视觉回滚。
 - `allowErosion` 边界：该控制值不写入 `.map`，且实验未在 finalize 前记录历史值；不得从重载后的 checkbox 或一格高度差推断当时设置。
+- 正式快照契约：after 必须写入 `execution_evidence[operation_id]`，包含实际 filter、finalize 前捕获的 `allow_erosion`、finalize/reload、四件套导出和 data/visual rollback 状态；缺少历史值或失败的结构检查不得进入 `final`。
 - 状态：`pass_with_limitations`（同 Release 重建、保存、重载、SVG/PNG 导出和数据回滚通过；完整视觉回滚与 `allowErosion` 历史值仍需后续工件验证）。
 
 ### 4. 高度图 `Risk` 模式
@@ -182,7 +183,7 @@ v1.124 的编辑能力可以通过可重复的页面 UI 流程完成，但不能
 | 编辑族 | 页面入口 | 保存/重载 | 失败隔离 | 当前判断 |
 | --- | --- | --- | --- | --- |
 | 高度图 `Keep` | 可重复 UI 流程 | 已通过 | 失败加载已通过 | 可进入 M2 数据契约；经济副作用需显式记录 |
-| Heightmap Align/flatten、Smooth | 可重复 UI 流程 | storage 重载与 SVG/PNG 通过；物理 `.map` 未捕获 | Undo/Redo 通过 | 可进入 M2 数据契约；Smooth 使用效果验收，不承诺逐 cell 重放一致 |
+| Heightmap Align/flatten、Smooth | 可重复 UI 流程 | 日本 8-cell 案例的物理 `.map`、PNG、双语 SVG 和比较报告均通过 | Undo/Redo 通过 | 可进入 M2 数据契约；Smooth 使用效果验收，不承诺逐 cell 重放一致 |
 | 高度图 `Erase` | 同 Release UI 重建流程通过 | `.map` 重载与 SVG/PNG 通过 | data-pass / visual-partial | 可进入 M2 数据契约；完整视觉回滚和 `allowErosion` 记录仍是限制 |
 | 高度图 `Risk` | 入口和 finalize 可重复；同一基线 4 轮、独立基线 2 轮均出现 burg 引用冲突 | `.map` 可保存不代表完整性通过；`allowErosion: false` 还可触发旧 river cell 索引错误 | 结构失败检测和源地图重载回滚通过 | `reported_upstream / waiting_for_maintainer`；不采用本地源码补丁 |
 | 生物群系/Relief Icons | Manual/Apply/Regenerate 可重复 | `.map` 重载与 SVG/PNG 通过 | 水域拒绝通过 | 可进入 M2 数据契约；随机图标坐标作为允许差异 |

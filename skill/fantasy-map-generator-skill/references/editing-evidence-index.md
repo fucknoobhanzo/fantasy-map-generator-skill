@@ -1,6 +1,6 @@
 # Azgaar v1.124 编辑实验数据索引
 
-> 状态：M1 证据归档完成；M3 首个日本 Keep 真实案例通过；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`
+> 状态：M1 证据归档完成；M3 日本 Keep 的 `adjust_height`、Align/flatten 和 Smooth 真实案例通过；Erase 为 `pass_with_limitations`，尚未达到可晋级 `final` 的正式闭环；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`
 >
 > Release：`v1.124` / commit `15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e`
 >
@@ -25,9 +25,9 @@
 | 能力 | 结果 | 证据边界 |
 | --- | --- | --- |
 | Keep `adjust_height` | pass | land filter、掩膜外高度和海岸线后验检查通过；经济字段需 side-effect 记录 |
-| Keep `flatten` / Align | pass | 页面、Undo/Redo、storage 重载和 SVG/PNG 通过；未捕获物理 `.map` 下载 |
-| Keep local Smooth | pass | 粗糙度下降、范围受控、Undo/Redo 和 storage 重载通过；不承诺逐 cell 重放一致 |
-| Erase | pass_with_limitations | 同 Release 重建、重载、导出和数据回滚通过；视觉回滚仅 partial，历史 `allowErosion` 未记录 |
+| Keep `flatten` / Align | pass | 日本 Kanto 8-cell 案例的 `.map`、PNG、双语 SVG、目标高度和不变量均通过 |
+| Keep local Smooth | pass | 日本 Hokkaido 8-cell 案例粗糙度下降，`.map`、PNG、双语 SVG 和不变量均通过；不承诺逐 cell 重放一致 |
+| Erase | pass_with_limitations | 同 Release 重建、重载、导出和数据回滚通过；实验缺少 finalize 前 `allowErosion` 快照，源工件视觉回滚仅 partial，因此不得晋级 `final` |
 | Risk | reported_upstream / waiting_for_maintainer | 6 轮案例（含跨海岸、内陆、不跨阈值和低密度聚落基线）均出现 burg 双向引用冲突；Issue #1565 已附复现，稳定编辑未通过 |
 | Biome / Relief Icons | pass | 17 个陆地 cell 改为温带落叶林，水域拒绝，保存/重载和 SVG/PNG 通过 |
 | Place / label boundaries | pass | Burg 语义改名、State label 派生行为、`addedLabels` 持久化和 `customLabels` 边界已验证 |
@@ -61,10 +61,16 @@
 
 | 逻辑工件名 | bytes | SHA-256 |
 | --- | ---: | --- |
-| `keep-align-smooth.svg` | 661466 | `16B0C9FB02124FB270614B07C6A5766533D3D6B2F5C43CE00F8F70DD293D7E2A` |
-| `keep-align-smooth.png` | 804042 | `F97FF17034BF5AF075BEBE39ACC91FA8460CB1B5326CD4FBC6893CCBDD0FCF73` |
+| `session/align/final/japan-kanto-align.map` | 1472123 | `317B09598363C60042F8ECDFC8EB0056A1BEDE2AC0C447F3B0ECDFAE2963F7BB` |
+| `session/align/final/japan-kanto-align.png` | 638242 | `689895785D081F1F79D7434AED7F82162A7166CA04A4221B186A5C0D4FC7956C` |
+| `session/align/final/japan-kanto-align.en-US.svg` | 320848 | `0CDF258E96C7B3B7105740A82AACE6899FB51401D01C6F5CEE200E0CBF06B355` |
+| `session/align/final/japan-kanto-align.zh-CN.svg` | 320848 | `0CDF258E96C7B3B7105740A82AACE6899FB51401D01C6F5CEE200E0CBF06B355` |
+| `session/smooth/final/japan-hokkaido-smooth.map` | 1472123 | `5D40340F08B701F76F7ED31C43F4B00E231E77155451BE731FBAD408B30C7CF0` |
+| `session/smooth/final/japan-hokkaido-smooth.png` | 638242 | `689895785D081F1F79D7434AED7F82162A7166CA04A4221B186A5C0D4FC7956C` |
+| `session/smooth/final/japan-hokkaido-smooth.en-US.svg` | 321178 | `14058379A0137861D73290754EA281CE2BC30B5FCC9BD4732EE59EDCD04850F4` |
+| `session/smooth/final/japan-hokkaido-smooth.zh-CN.svg` | 321204 | `47047AD74DF42385828CCBC113AA014A8C67B743CEF37009B082EEE728C8D370` |
 
-浏览器 storage Blob 为 3753080 bytes；保存和重新加载通过，但本轮没有得到可归档的物理 `.map` 下载路径，因此不提供文件哈希。内容等值使用 grid/pack hash、seed、实体计数和引用检查；重载后 `mapId` 会改变，不能用作内容等值条件。
+Align 案例使用 `Keep + Align`，anchor cell `5933`，radius `12`，8 个陆地 cell 从 `50` 收敛到 `45`；比较报告和 edit-record 均为 `pass`。Smooth 案例使用 `Keep + Smooth`，radius `12`、归一化 power `0.5`（页面 Power `5`）、iterations `1`，8 个陆地 cell 的局部粗糙度从 `9.5` 降至 `7.607143`；比较报告和 edit-record 均为 `pass`。两组案例均完成保存/重载和四件套输出。Align 的中文 SVG 当前保留英文 text/textPath 结构以证明同几何；若要展示真正中文标签，必须另做不改变几何结构的本地化处理。
 
 ## Place / label 工件
 
@@ -86,7 +92,7 @@
 | `erase-after-reloaded.png` | 640767 | `A28B2DAEBAD5AF5F69B6D645D333461C0E9B0F4594D37CE4643C9B80650EB2AA` |
 | `erase-verification-report.md` | 3166 | `60AE201BBD7E74209D840948739DA43DC078D104206866610F8A0D8D0DAB4B0A` |
 
-before/after 都是页面版本 `1.125.0`、seed `135111970`。回滚结论是 data-pass / visual-partial；before 工件自身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。
+before/after 都是页面版本 `1.125.0`、seed `135111970`。回滚结论是 data-pass / visual-partial；before 工件自身缺少已填充的 burg label SVG，不能据此宣称完整视觉回滚。由于 finalize 前没有捕获 `allowErosion.checked`，该实验不能形成 `pass` edit-record；比较器现在会把缺少该证据判为失败，并把视觉回滚 partial 单独标为 unresolved。外部大型地图和导出文件只通过本节的逻辑名称与哈希引用，不复制进仓库。
 
 ## Risk 失败工件
 
