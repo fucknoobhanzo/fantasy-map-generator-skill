@@ -1,0 +1,24 @@
+{
+  "operations": [
+    {
+      "id": "kanto-height-001",
+      "status": "pass",
+      "page_entry": "Heightmap editor / Keep / Lower",
+      "heightmap_mode": "keep",
+      "brush": {
+        "action": "lower",
+        "radius": 1,
+        "power": 5,
+        "filter": "only land cells"
+      },
+      "matched_ids": [
+        5933
+      ],
+      "before_height": 50,
+      "after_height": 45,
+      "changed_cells": 1,
+      "save_reload_persisted": true,
+      "warnings": []
+    }
+  ]
+}

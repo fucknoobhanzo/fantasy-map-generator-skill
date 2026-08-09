@@ -1,16 +1,17 @@
 # Azgaar v1.124 编辑实验数据索引
 
-> 状态：M1 证据归档完成；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`
+> 状态：M1 证据归档完成；M3 首个日本 Keep 真实案例通过；Risk 在当前 Release 中为 `reported_upstream / waiting_for_maintainer`
 >
 > Release：`v1.124` / commit `15853d2ab92aa1f3caf7ee65bfd6d9f90bdce18e`
 >
 > 页面版本：`1.125.0`
 
-本文件只记录可公开复核的逻辑工件名、大小、SHA-256、结果和证据边界。大型 `.map`、SVG、PNG 与浏览器存储 Blob 不提交到 Skill 仓库，也不记录个人绝对路径。
+本文件记录可公开复核的逻辑工件名、大小、SHA-256、结果和证据边界。M1 探索期的大型 `.map`、SVG、PNG 与浏览器存储 Blob 不提交到 Skill 仓库；经过 edit-plan、edit-record 和完整校验的版本化验收案例可以放在 `examples/`。所有记录都不得包含个人绝对路径。
 
 ## 目录
 
 - [结果摘要](#结果摘要)
+- [M3 日本 Keep 验收案例](#m3-日本-keep-验收案例)
 - [Biome / Relief Icons 工件](#biome--relief-icons-工件)
 - [Align / Smooth 工件](#align--smooth-工件)
 - [Place / label 工件](#place--label-工件)
@@ -30,6 +31,21 @@
 | Risk | reported_upstream / waiting_for_maintainer | 6 轮案例（含跨海岸、内陆、不跨阈值和低密度聚落基线）均出现 burg 双向引用冲突；Issue #1565 已附复现，稳定编辑未通过 |
 | Biome / Relief Icons | pass | 17 个陆地 cell 改为温带落叶林，水域拒绝，保存/重载和 SVG/PNG 通过 |
 | Place / label boundaries | pass | Burg 语义改名、State label 派生行为、`addedLabels` 持久化和 `customLabels` 边界已验证 |
+
+## M3 日本 Keep 验收案例
+
+案例目录：`examples/japan-edit/`。源地图为已验收的日本宏观轮廓参考案例；页面在 Azgaar Release `v1.124` / application `1.125.0` 中使用 `Keep + Lower + radius 1 + power 5 + only land cells`，将 grid cell `5933` 从高度 `50` 降到 `45`。保存并重新加载后高度仍为 `45`。
+
+| 版本化工件 | bytes | SHA-256 |
+| --- | ---: | --- |
+| `session/final/japan-kanto-keep.map` | 1472123 | `D418F1A2FB8245553CF9ADF4D605922ED1A60863FE91A1D8F6E1D9C783E6AB3C` |
+| `session/final/japan-kanto-keep.png` | 638798 | `E6A652F9EBAFF9DFC816258E7BAA54D91AE2A625A1E8EE379709FC79C1880920` |
+| `session/final/japan-kanto-keep.en-US.svg` | 324714 | `D2EB4E02D1BAAB42585E51D562B99E5EC9870AB133D44488D390431CEC136D05` |
+| `session/final/japan-kanto-keep.zh-CN.svg` | 326186 | `E661B4B7BBA1AD0166068FE862199A1478647E2932542F02BFD1F4A19CF48A28` |
+
+`comparison.json` 共记录 34 项通过的不变量检查，failures/unresolved 均为 0；批准 target、实际 delta、changed-cell 计数、land count、coastline signature、macro outline、major island layout、掩膜外高度和 burg 双向引用均通过。英文和中文 SVG 共享同一地图与坐标，几何 hash 一致，两个碰撞报告均为 `pass` 且 0 冲突。`edit-record.json` 携带 4 条真实页面证据，并把通过校验的 staging 目录原子提升为 `session/final`。
+
+证据边界：该结果只覆盖 `Keep + land filter + 单陆地 cell adjust_height`。不证明 Keep 的 `all`/`water` filter 安全，也不证明 Erase、Risk 或跨陆海阈值编辑安全。
 
 ## Biome / Relief Icons 工件
 

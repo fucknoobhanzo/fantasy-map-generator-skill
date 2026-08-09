@@ -1,0 +1,8 @@
+{
+  "page_evidence": [
+    "Azgaar Release v1.124 (application 1.125.0) loaded the approved Japan reference source map in the same page context.",
+    "Heightmap editor Keep mode used the Lower brush with radius 1, power 5, and the only-land-cells filter on grid cell 5933 at page coordinates 779.42, 431.11.",
+    "The page reported cell 5933 changing from height 50 to 45 without crossing the land threshold.",
+    "After saving the edited .map and loading it again in the release page, cell 5933 still had height 45."
+  ]
+}
